@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14306b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Romontsch">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Romontsch sursilvan lernen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fc,#0d1730);--card:light-dark(#ffffff,#16234a);--ink:light-dark(#14213d,#eef2ff);--mute:light-dark(#5b6684,#a7b2d6);--line:light-dark(#dfe5f1,#26366a);--blue:#1d4ed8;--deep:light-dark(#14306b,#0a1430);--sun:#f5c518;--ok:#16a34a;--bad:#dc2626;--okbg:light-dark(#dcfce7,#12371f);--badbg:light-dark(#fee2e2,#3a1414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3{line-height:1.08;margin:0}
+a{color:var(--blue)}
+.pr{color:var(--mute);font-weight:700;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.say{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--blue);cursor:pointer;vertical-align:middle;padding:0}.say.big{width:64px;height:64px;margin:10px auto;display:grid;background:var(--blue);color:#fff;border-color:var(--blue)}.say.big svg{width:30px;height:30px}.say:active{transform:scale(.94)}
+button.chip{font:inherit;cursor:pointer;border:0}
+header{padding-top:env(safe-area-inset-top)}
+.acct input{width:100%;font:16px Nunito,system-ui,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0}
+.acct .err{color:var(--bad);font-weight:700;min-height:1.2em}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff;position:relative;overflow:hidden}
+.hin{max-width:900px;margin:0 auto;padding:18px 16px 0;position:relative;z-index:1}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:clamp(26px,6vw,40px);font-weight:900;flex:1}
+.top h1 small{display:block;font-size:15px;font-weight:700;color:#c7d4ff;margin-top:4px}
+.chip{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 12px;font-weight:800;display:flex;gap:6px;align-items:center;font-size:15px}
+.chip b{color:var(--sun)}
+.goal{display:flex;gap:14px;align-items:center;margin:16px 0 0;padding-bottom:70px}
+.ring{width:64px;height:64px;flex:none}
+.goal p{margin:0;color:#dbe4ff;font-weight:700}
+.goal strong{color:#fff;font-size:18px;display:block}
+.mtn{position:absolute;inset:auto 0 0 0;height:90px;width:100%}
+</style>
+<header>
+  <div class="hin">
+    <div class="top">
+      <h1>Romontsch sursilvan<small>Rätoromanisch lernen, Lektion für Lektion</small></h1>
+      <span class="chip" title="Serie (Tage in Folge)">Serie <b id="streak">0</b></span>
+      <span class="chip" title="Erfahrungspunkte">XP <b id="xp">0</b></span>
+      <button class="chip" id="sync" type="button" title="Konto und Synchronisierung">Anmelden</button>
+    </div>
+    <div class="goal">
+      <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="8"/><circle id="ringv" cx="32" cy="32" r="27" fill="none" stroke="#f5c518" stroke-width="8" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="170" transform="rotate(-90 32 32)"/></svg>
+      <p><strong id="goaltxt">Tagesziel: 0 / 50 XP</strong><span id="lvl">Level 1</span></p>
+    </div>
+  </div>
+  <svg class="mtn" viewBox="0 0 900 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 L0 60 L90 28 L150 55 L250 8 L330 50 L420 22 L520 62 L610 18 L700 52 L790 30 L900 58 L900 90Z" fill="#2a4a9a"/><path d="M220 30 L250 8 L282 30 L265 26 L250 34 L236 27Z M585 36 L610 18 L640 38 L622 33 L610 40 L598 34Z" fill="#fff" opacity=".9"/><path d="M0 90 L0 74 L120 52 L240 72 L380 48 L520 76 L660 54 L800 72 L900 60 L900 90Z" fill="var(--bg)"/></svg>
+</header>
+
+<style>
+main{max-width:900px;margin:0 auto;padding:8px 16px 24px}
+.view{display:none}.view.on{display:block}
+.sec{font-size:24px;font-weight:900;margin:18px 0 6px}
+.lead{color:var(--mute);margin:0 0 14px;font-weight:600}
+.path{position:relative;display:grid;gap:6px;padding:8px 0 20px}
+.node{display:flex;align-items:center;gap:14px;width:min(100%,420px)}
+.node:nth-child(4n+2){margin-left:12%}.node:nth-child(4n+3){margin-left:24%}.node:nth-child(4n){margin-left:12%}
+.bub{width:72px;height:72px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;font-size:24px;display:grid;place-items:center;flex:none;box-shadow:0 6px 0 #133a9e;transition:transform .12s}
+.bub:active{transform:translateY(4px);box-shadow:0 2px 0 #133a9e}
+.node.done .bub{background:var(--sun);color:#14213d;box-shadow:0 6px 0 #b8900c}
+.node.next .bub{outline:4px solid color-mix(in srgb,var(--sun) 70%,transparent);outline-offset:4px}
+.ntx b{display:block;font-size:18px;font-weight:900}
+.ntx span{color:var(--mute);font-weight:700;font-size:14px}
+.stars{color:var(--sun);font-size:15px;letter-spacing:2px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.btn{background:var(--blue);color:#fff;font-weight:900;border-radius:14px;padding:12px 18px;min-height:48px;box-shadow:0 4px 0 #133a9e;font-size:17px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #133a9e}
+.btn.sun{background:var(--sun);color:#14213d;box-shadow:0 4px 0 #b8900c}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.gtitle{font-size:19px;font-weight:900;margin-bottom:4px}
+.gcard p{margin:4px 0 12px;color:var(--mute);font-weight:600}
+</style>
+<main>
+  <section class="view on" id="v-home">
+    <h2 class="sec">Dein Lernpfad</h2>
+    <p class="lead" id="pathlead">Kurze Lektionen mit je bis zu 10 neuen Wörtern: kennenlernen, laut nachsprechen, üben, bis sie sitzen.</p>
+    <div class="path" id="path"></div>
+  </section>
+
+  <section class="view" id="v-cards">
+    <h2 class="sec">Karteikarten & Wörterbuch</h2>
+    <p class="lead">Wiederholung mit Abständen (Leitner-System): Was du gut kannst, kommt seltener. Wörter aus abgeschlossenen Lektionen landen automatisch hier.</p>
+    <div class="card" id="cardsbox"></div>
+    <h3 class="sec" style="font-size:20px">Wörterbuch</h3>
+    <input class="inp" id="wsearch" placeholder="Suche auf Sursilvan oder Deutsch" aria-label="Wörterbuch durchsuchen" autocomplete="off">
+    <div id="wlist" class="wl"></div>
+  </section>
+
+  <section class="view" id="v-gram">
+    <h2 class="sec">Grammatik</h2>
+    <p class="lead">Kurz erklärt, dann sofort üben. Beispiele im Sursilvan, wie es in der Surselva geschrieben wird.</p>
+    <div id="gramlist"></div>
+  </section>
+
+  <section class="view" id="v-sound">
+    <h2 class="sec">Aussprache, Hören & Lesen</h2>
+    <p class="lead">Sursilvan schreibt fast so, wie man spricht – wenn man die Regeln kennt. Die Lesehilfe (grau unter jedem Wort) schreibt die Laute so, wie ein Deutschsprachiger sie lesen würde.</p>
+    <div id="soundbox"></div>
+  </section>
+
+  <section class="view" id="v-games">
+    <h2 class="sec">Spiele</h2>
+    <p class="lead">Für zwischendurch – mit allen Wörtern aus deinen Lektionen (oder allen, wenn du noch keine abgeschlossen hast).</p>
+    <div class="grid" id="gamelist"></div>
+  </section>
+
+  <section class="view" id="v-stats">
+    <h2 class="sec">Fortschritt</h2>
+    <div id="statbox"></div>
+  </section>
+</main>
+
+<style>
+nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs div{display:flex;max-width:900px;width:100%}
+nav.tabs button{flex:1;padding:8px 2px 10px;font-weight:800;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--blue)}
+</style>
+<nav class="tabs" aria-label="Bereiche"><div id="tabs"></div></nav>
+
+<style>
+.ov{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column}
+.ov.on{display:flex}
+.ovtop{display:flex;align-items:center;gap:12px;padding:14px 16px;max-width:760px;width:100%;margin:0 auto}
+.x{width:44px;height:44px;border-radius:12px;font-size:26px;font-weight:900;color:var(--mute)}
+.bar{flex:1;height:16px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .3s}
+.combo{font-weight:900;color:var(--sun);min-width:40px;text-align:right}
+.ovbody{flex:1;overflow-y:auto;padding:8px 16px 16px;max-width:760px;width:100%;margin:0 auto}
+.q{font-size:clamp(22px,5vw,30px);font-weight:900;margin:6px 0 4px}
+.hint{color:var(--mute);font-weight:700;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:14px;text-align:left;font-weight:800;font-size:18px;background:var(--card);min-height:56px}
+.opt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.opt.good{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt small{display:block;font-weight:700;color:var(--mute);font-size:14px}
+.inp{width:100%;font:inherit;font-size:20px;font-weight:800;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.accents{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.accents button{border:2px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;font-weight:900;background:var(--card)}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pairs .opt{text-align:center;font-size:16px}
+.pairs .opt.gone{visibility:hidden}
+.tray{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:16px}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.tile{border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:8px 12px;font-weight:800;background:var(--card);min-height:44px;font-size:17px}
+.tile.used{opacity:.25;pointer-events:none}
+.ovfoot{border-top:2px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.ovfoot>div{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ovfoot.ok{background:var(--okbg);border-color:var(--ok)}
+.ovfoot.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{flex:1;font-weight:800;min-width:200px}
+.fb b{display:block;font-size:19px}
+.ovfoot.ok .fb b{color:var(--ok)}.ovfoot.bad .fb b{color:var(--bad)}
+.learn{text-align:center;padding:20px 0}
+.learn .big{font-size:clamp(30px,8vw,46px);font-weight:900;color:var(--blue);line-height:1.1}
+.learn .pr{font-size:18px;margin:8px 0}
+.learn .de{font-size:22px;font-weight:800}
+.learn .note{color:var(--mute);font-weight:600;margin-top:10px}
+.done{text-align:center;padding:30px 0}
+.done h3{font-size:34px;font-weight:900}
+.done .bigstars{font-size:48px;color:var(--sun);letter-spacing:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:26px;font-weight:900;color:var(--blue)}
+.kpi span{color:var(--mute);font-weight:700;font-size:13px}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Übung">
+  <div class="ovtop"><button class="x" id="ovx" aria-label="Schliessen">×</button><div class="bar"><i id="ovbar"></i></div><span class="combo" id="combo"></span></div>
+  <div class="ovbody" id="ovbody"></div>
+  <div class="ovfoot" id="ovfoot"><div><div class="fb" id="fb"></div><button class="btn" id="ovbtn">Prüfen</button></div></div>
+</div>
+
+<style>
+.flash{text-align:center;padding:10px 0}
+.fc{min-height:200px;border-radius:20px;border:2px solid var(--line);border-bottom-width:6px;background:var(--card);display:grid;place-items:center;padding:20px;text-align:center;width:100%}
+.fc .big{font-size:clamp(26px,7vw,40px);font-weight:900;color:var(--blue)}
+.fc .back{font-size:22px;font-weight:800;margin-top:10px}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.boxes{display:flex;gap:6px;margin:12px 0;align-items:flex-end;height:70px}
+.boxes div{flex:1;background:var(--blue);border-radius:8px 8px 0 0;position:relative;min-height:4px}
+.boxes div span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;font-weight:800;color:var(--mute)}
+.blabels{display:flex;gap:6px}.blabels span{flex:1;text-align:center;font-size:12px;font-weight:800;color:var(--mute)}
+details.g{background:var(--card);border:2px solid var(--line);border-radius:16px;margin-bottom:12px}
+details.g summary{padding:14px 16px;font-weight:900;font-size:18px;cursor:pointer;min-height:48px}
+details.g .gb{padding:0 16px 16px}
+.gb p{margin:6px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+th{font-size:13px;color:var(--mute)}
+td.rm{font-weight:900;color:var(--blue)}
+.ex{background:color-mix(in srgb,var(--sun) 16%,transparent);border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:700}
+.ex i{color:var(--mute);font-style:normal;font-weight:600;display:block}
+.links a{display:block;padding:10px 0;font-weight:800;min-height:44px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:80;padding:16px}
+.dlg.on{display:grid}
+.dlg>div{background:var(--card);border-radius:18px;padding:20px;max-width:380px;width:100%}
+.ugroup{font-size:15px;font-weight:900;color:var(--mute);margin:18px 0 4px;padding-top:10px;border-top:2px dashed var(--line)}
+.ugroup b{display:block;color:var(--ink);font-size:20px}
+.mic{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:800;min-height:44px;background:var(--card)}
+.mic.rec{border-color:var(--bad);color:var(--bad)}
+.mic[hidden]{display:none}
+.wl{margin-top:10px;max-height:60vh;overflow-y:auto}
+.wl div{display:flex;justify-content:space-between;gap:12px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.wl b{color:var(--blue)}
+.wl span{color:var(--mute);font-weight:700;text-align:right}
+.read{border-left:4px solid var(--sun);padding:6px 12px;margin:12px 0}
+.read p{margin:2px 0;font-weight:800;font-size:18px}
+.read .tr{color:var(--mute);font-weight:600;font-size:16px}
+.read small{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mem button{min-height:76px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:var(--blue);color:transparent;font-weight:800;font-size:15px;padding:6px}
+.mem button.up{background:var(--card);color:var(--ink)}
+.mem button.got{background:var(--okbg);color:var(--ink);border-color:var(--ok)}
+.timer{font-size:28px;font-weight:900;color:var(--blue);text-align:center}
+.prow{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:10px}
+.pbar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--sun)}
+</style>
+<div class="dlg" id="dlg"><div id="dlgin"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ================= DATEN (Sursilvan) =================
+   Quellen u. a.: Wikipedia «Sursilvan» (Orthografie, Aussprache, Fabel), Fegl ufficial Surselva / Amtsblatt Disentis
+   (Kalender, Verwaltung, Festtagsgruss), «Il fundament rumantsch sursilvan» (2025; Zahlen, Konjugation),
+   Reise Know-How Rätoromanisch (Grussformeln), graubuenden.ch (Dialog), Sursilvan-Texte auf Wikisource.
+   Format: "sursilvan=deutsch|…" */
+const U=[
+ ["salids","Salids","Begrüssen & verabschieden","Bien di!=Guten Tag!|Buna sera!=Guten Abend!|Buna notg!=Gute Nacht!|Tgau!=Hallo! / Tschüss! (locker)|Adia!=Tschüss! / Adieu!|Sin seveser!=Auf Wiedersehen!|Tochen pli tard!=Bis später!|Tochen damaun!=Bis morgen!|Tochen proxima gada!=Bis zum nächsten Mal!|Beinvegni!=Willkommen!|Cordialmein beinvegni!=Herzlich willkommen!|gie=ja|na=nein","Bien di, co vai?=Guten Tag, wie geht's?|Tgau, tochen damaun!=Tschüss, bis morgen!"],
+ ["curtesia","Curtesia","Höflich sein","Co vai?=Wie geht's?|Vai schon?=Geht's gut?|Ei va bein.=Es geht gut.|Ei va pulit.=Es geht prima.|Engraziel!=Danke!|Engraziel fetg!=Vielen Dank!|Bien engraziament!=Besten Dank!|Anzi.=Gern geschehen.|Bugen!=Gern!|Fai schi bien.=Bitte (zu dir)|Fagei schi bien.=Bitte (zu euch / Ihnen)|Perstgisa!=Entschuldigung!|Jeu sai buc.=Ich weiss nicht.|Jeu sun d'accord.=Ich bin einverstanden.|Tgei eis ei?=Was ist los?|En mintga cass.=Auf jeden Fall.|Con bi!=Wie schön!","Engraziel, ei va pulit.=Danke, es geht prima.|Jeu sun buc d'accord.=Ich bin nicht einverstanden."],
+ ["presentar","Sepresentar","Sich vorstellen","Co has ti num?=Wie heisst du?|Jeu hai num Anna.=Ich heisse Anna.|Danunder vegns ti?=Woher kommst du?|Jeu sun da Turitg.=Ich bin aus Zürich.|Jeu sun da Cuira.=Ich bin aus Chur.|Nua stas ti?=Wo wohnst du?|Jeu stun a Cuira.=Ich wohne in Chur.|Discuoras ti romontsch?=Sprichst du Romanisch?|Jeu discuorel in tec romontsch.=Ich spreche ein bisschen Romanisch.|Jeu emprendel romontsch.=Ich lerne Romanisch.|Jeu capeschel buc.=Ich verstehe nicht.|Jeu sun student.=Ich bin Student.|Jeu sun studenta.=Ich bin Studentin.|igl amitg=der Freund|l'amitga=die Freundin","Jeu hai num Anna.=Ich heisse Anna.|Jeu emprendel romontsch.=Ich lerne Romanisch.|Jeu stun a Cuira.=Ich wohne in Chur."],
+ ["dumondas","Dumondas","Fragewörter","tgi=wer|tgei=was|nua=wo|danunder=woher|cura=wann|pertgei=warum|co=wie|con=wie viel|qual / quala=welcher / welche|Tgei fas ti?=Was machst du?|Nua eis ti?=Wo bist du?|Cura vegns ti?=Wann kommst du?|Tgi ei quei?=Wer ist das?|Tgei ei quei?=Was ist das?|Pertgei buc?=Warum nicht?","Tgei fas ti oz?=Was machst du heute?|Nua ei la scola?=Wo ist die Schule?"],
+ ["dumbrar","Dumbrar","Zahlen","nul=null|in / ina=eins (m / f)|dus / duas=zwei (m / f)|treis=drei|quater=vier|tschun=fünf|sis=sechs|siat=sieben|otg=acht|nov=neun|diesch=zehn|endisch=elf|dudisch=zwölf|tredisch=dreizehn|quitordisch=vierzehn|quendisch=fünfzehn|sedisch=sechzehn|gissiat=siebzehn|schotg=achtzehn|scheniv=neunzehn|vegn=zwanzig|trenta=dreissig|curonta=vierzig|tschunconta=fünfzig|sissonta=sechzig|siatonta=siebzig|otgonta=achtzig|navonta=neunzig|tschien=hundert|melli=tausend|emprem / emprema=erster / erste|davos / davosa=letzter / letzte|ina ga=einmal|duas ga=zweimal","Jeu hai dus tgauns.=Ich habe zwei Hunde.","Nur «eins» und «zwei» haben eine weibliche Form: in tgaun, ina casa; dus tgauns, duas casas."],
+ ["pleds","Pleds pigns","Kleine Wörter, die man ständig braucht","quei=das / dies|cheu=hier|leu=dort|ussa=jetzt|era=auch|buc=nicht|mo=nur / aber|e / ed=und|ni=oder|che=dass|sche=wenn / ob|perquei=deshalb|aschia=so|lu=dann|aunc=noch|gia=schon|adina=immer|mai=nie|savens=oft|gleiti=bald|fetg=sehr|pli=mehr|bia=viel|pauc=wenig|tut=alles|nuot=nichts|enzatgi=jemand|enzatgei=etwas|negin / negina=kein / keine|mintga=jeder / jede","Jeu sun era cheu.=Ich bin auch hier.|Nus mein ussa a casa.=Wir gehen jetzt nach Hause.","Diese kleinen Wörter machen einen grossen Teil jedes Gesprächs aus – sie lohnen sich besonders."],
+ ["preposiziuns","Preposiziuns","Präpositionen","en=in|sin=auf|sut=unter|sur=über|avon=vor|suenter=nach|cun=mit|senza=ohne|per=für|da=von / aus|a=nach / zu|tier=bei / zu|denter=zwischen|duront=während|tochen=bis|naven da=ab (zeitlich)|encunter=gegen|sper=neben|ord=aus (heraus)|muort=wegen|el (en + il)=im|ella (en + la)=in der|dil (da + il)=vom|sil (sin + il)=auf dem|tiel (tier + il)=zum","Il gat ei sut la meisa.=Die Katze ist unter dem Tisch.|Jeu vegn cun tei.=Ich komme mit dir."],
+ ["famiglia","La famiglia","Familie & Menschen","il bab=der Vater|la mumma=die Mutter|ils geniturs=die Eltern|il frar=der Bruder|la sora=die Schwester|ils fargliuns=die Geschwister|il fegl=der Sohn|la feglia=die Tochter|il tat=der Grossvater|la tatta=die Grossmutter|igl aug=der Onkel|l'onda=die Tante|igl affon=das Kind|il buob=der Junge|la matta=das Mädchen|igl um=der Mann|la dunna=die Frau|il vischin=der Nachbar|la vischina=die Nachbarin|la glieud=die Leute|il spus=der Bräutigam|la spusa=die Braut","Mia sora ei a casa.=Meine Schwester ist zu Hause.|Miu frar ha in gat.=Mein Bruder hat eine Katze."],
+ ["colurs","Colurs","Farben & Grundadjektive","alv=weiss|ner=schwarz|tgietschen=rot|blau=blau|verd=grün|mellen=gelb|grisch=grau|brin=braun|rosa=rosa|grond / gronda=gross (m / f)|pign / pintga=klein (m / f)|bien / buna=gut (m / f)|schliet=schlecht|vegl / veglia=alt (m / f)|niev / nova=neu (m / f)|bi / biala=schön (m / f)","La casa ei gronda.=Das Haus ist gross.|Il tgaun ei gronds.=Der Hund ist gross.","Typisch Sursilvan: Steht ein männliches Adjektiv nach «ei» (ist), bekommt es ein -s: Il tgaun ei gronds. Mehr dazu unter Grammatik."],
+ ["qualitads","Qualitads","Eigenschaften & Gefühle","legher / legra=fröhlich|trest / trista=traurig|cuntent / cuntenta=zufrieden|ault / aulta=hoch|bass / bassa=niedrig|cuort / curta=kurz|liung / liunga=lang|lev / leva=leicht (Gewicht)|grev / greva=schwer|dir / dira=hart|tgunsch=einfach|car / cara=lieb / teuer|beinstont / beinstonta=reich, wohlhabend|pauper / paupra=arm|giuven / giuvna=jung|ferm / ferma=stark|spert / sperta=schnell|plaun / plauna=langsam|liber / libra=frei|plein / pleina=voll|clar / clara=hell / klar|stgir / stgira=dunkel|nausch / nauscha=böse|freid / freida=kalt|cauld / caulda=warm","Ella ei trista.=Sie ist traurig.|Quei ei fetg tgunsch.=Das ist sehr einfach."],
+ ["magliar","Magliar e beiber","Essen & Trinken","il paun=das Brot|il caschiel=der Käse|la pischada=die Butter|igl iev=das Ei|il latg=die Milch|l'aua=das Wasser|il vin=der Wein|la biera=das Bier|la carn=das Fleisch|il pèsch=der Fisch|il meil=der Apfel|la puma=das Obst|la verdura=das Gemüse|la frina=das Mehl|il mèl=der Honig|il zucher=der Zucker|il sal=das Salz|il caffè=der Kaffee|il te=der Tee|la tuorta=die Torte|ils maluns=Maluns (Surselva-Gericht)|il solver=das Frühstück|il gentar=das Mittagessen|la tscheina=das Abendessen|Bien appetit!=En Guete!|Viva!=Prost!|Jeu hai fom.=Ich habe Hunger.|Jeu hai seit.=Ich habe Durst.","Jeu magliel paun e caschiel.=Ich esse Brot und Käse.|Bien appetit!=En Guete!"],
+ ["animals","Ils animals","Tiere","il tgaun=der Hund|il gat=die Katze|la vacca=die Kuh|il cavagl=das Pferd|la nuorsa=das Schaf|la caura=die Ziege|la gaglina=das Huhn|igl uors=der Bär|il luf=der Wolf|l'uolp=der Fuchs|il tschierv=der Hirsch|il capricorn=der Steinbock|la muntaniala=das Murmeltier|igl utschi=der Vogel|il tgaper=der Rabe|igl aviul=die Biene|la miur=die Maus","La vacca ei sil prau.=Die Kuh ist auf der Wiese.|Il gat ei ners.=Die Katze ist schwarz."],
+ ["tgierp","Il tgierp","Der Körper","il tgau=der Kopf|igl egl=das Auge|il nas=die Nase|la bucca=der Mund|l'ureglia=das Ohr|ils cavegls=die Haare|il bratsch=der Arm|il maun=die Hand|il det=der Finger|la comba=das Bein|il pei=der Fuss|il cor=das Herz|il dies=der Rücken|il venter=der Bauch|la vusch=die Stimme","Jeu hai dus egls.=Ich habe zwei Augen."],
+ ["sanadad","Sanadad","Gesundheit","il miedi=der Arzt|il spital=das Spital|la farmacia=die Apotheke|la medischina=die Medizin|la malsogna=die Krankheit|saun / sauna=gesund|malsaun / malsauna=krank|Jeu sun malsauns.=Ich bin krank. (Mann)|Jeu sun malsauna.=Ich bin krank. (Frau)|Jeu hai mal il tgau.=Ich habe Kopfweh.|Jeu mon tiel miedi.=Ich gehe zum Arzt.","Jeu mon tiel miedi.=Ich gehe zum Arzt.","Auch hier das Sursilvan-s: ein Mann sagt «Jeu sun malsauns», eine Frau «Jeu sun malsauna»."],
+ ["natira","Natira ed aura","Natur & Wetter","la muntogna=der Berg|il cuolm=der Berg (Alp)|il péz=der Gipfel, die Spitze|la val=das Tal|il glatscher=der Gletscher|l'alp=die Alp|il lag=der See|il flum=der Fluss|il Rein=der Rhein|igl uaul=der Wald|il tieu=die Föhre|il prau=die Wiese|il crap=der Stein|la flur=die Blume|la striauna=die Alpenrose|il tschiel=der Himmel|il sulegl=die Sonne|la glina=der Mond|la steila=der Stern|la neiv=der Schnee|la lavina=die Lawine|il glatsch=das Eis|l'aura=das Wetter|Ei neiva.=Es schneit.|Ei plova.=Es regnet.|Ei fa freid.=Es ist kalt.|Ei fa cauld.=Es ist warm.","Ei neiva oz.=Heute schneit es.|Ei fa freid ella muntogna.=In den Bergen ist es kalt."],
+ ["dis","Dis e meins","Wochentage, Monate, Jahreszeiten","gliendisdis=Montag|mardis=Dienstag|mesjamna=Mittwoch|gievgia=Donnerstag|venderdis=Freitag|sonda=Samstag|dumengia=Sonntag|schaner=Januar|fevrer=Februar|mars=März|avrel=April|matg=Mai|zercladur=Juni|fenadur=Juli|uost=August|settember=September|october=Oktober|november=November|december=Dezember|primavera=Frühling|stad=Sommer|atun=Herbst|unviern=Winter","Oz ei dumengia.=Heute ist Sonntag.","Datum wie im Amtsblatt der Surselva: «gliendisdis, ils 9 da fevrer» = Montag, der 9. Februar."],
+ ["temps","Il temps","Uhrzeit & Zeitangaben","oz=heute|ier=gestern|damaun=morgen|il di=der Tag|la damaun=der Morgen|il miezdi=der Mittag|avon miezdi=vormittags|la sera=der Abend|la notg=die Nacht|l'ura=die Stunde / Uhr|la minuta=die Minute|la jamna=die Woche|il meins=der Monat|igl onn=das Jahr|il temps=die Zeit|allas otg=um acht Uhr|Jeu hai buc temps.=Ich habe keine Zeit.","Nus vegnin allas otg.=Wir kommen um acht Uhr."],
+ ["casa","La casa","Haus & Wohnung","la casa=das Haus|a casa=zu Hause|la tegia=die Hütte|la stiva=die Stube|la cuschina=die Küche|la stanza=das Zimmer|igl esch=die Tür|la porta=das Tor|la finiastra=das Fenster|il letg=das Bett|la meisa=der Tisch|la sutga=der Stuhl|il sessel=der Sessel|il spieghel=der Spiegel|il tetg=das Dach|il mir=die Mauer|la clav=der Schlüssel|il migiel=das Glas|il cudisch=das Buch","Il cudisch ei sin la meisa.=Das Buch ist auf dem Tisch.|Jeu sun en cuschina.=Ich bin in der Küche."],
+ ["vischnaunca","Vitg e viadi","Dorf, Stadt & unterwegs","il vitg=das Dorf|la citad=die Stadt|la vischnaunca=die Gemeinde|la via=die Strasse / der Weg|la punt=die Brücke|la plazza=der Platz|la staziun=der Bahnhof|il tren=der Zug|il bus=der Bus|igl auto=das Auto|la posta=die Post|la stizun=der Laden|la baselgia=die Kirche|la biblioteca=die Bibliothek|ils raps=das Geld|il viadi=die Reise","Ils affons van a scola.=Die Kinder gehen zur Schule.|Nus mein cul tren.=Wir gehen mit dem Zug."],
+ ["scola","Scola e lavur","Schule, Studium & Arbeit","la scola=die Schule|il scolast=der Lehrer|la magistra=die Lehrerin|la classa=die Klasse|la pagina=die Seite|la lecziun=die Lektion|igl examen=die Prüfung|l'universitad=die Universität|il student=der Student|la studenta=die Studentin|la damonda=die Frage|la risposta=die Antwort|la lavur=die Arbeit|la fatschenta=das Geschäft|igl uffeci=das Amt / Büro|il telefon=das Telefon|il computer=der Computer","Jeu hai in examen damaun.=Ich habe morgen eine Prüfung."],
+ ["societad","Vischnaunca e societad","Gemeinde & Vereine (aus dem Amtsblatt)","il cussegl da vischnaunca=der Gemeinderat|la suprastonza=der Vorstand|la radunonza=die Versammlung|la seduta=die Sitzung|las tractandas=die Traktanden|la votaziun=die Abstimmung|l'uniun=der Verein|l'invitaziun=die Einladung|l'occurrenza=der Anlass|il pievel=das Volk|cordialmein envidai=herzlich eingeladen","","Diese Wörter stehen jede Woche im «Fegl ufficial Surselva» – ideal, um echte Texte zu lesen."],
+ ["verbs1","Verbs 1","Die wichtigsten Verben","esser=sein|haver=haben|ir=gehen|vegnir=kommen|far=machen|star=stehen / wohnen|saver=wissen / können|magliar=essen|beiber=trinken|cantar=singen|saltar=tanzen|mirar=schauen|giugar=spielen|emprender=lernen|discuorer=sprechen|capir=verstehen|finir=beenden","Nus giugein oz.=Wir spielen heute.|Els van a casa.=Sie gehen nach Hause.|Ti vegns cun nus.=Du kommst mit uns."],
+ ["verbs2","Verbs 2","Alltagsverben","dir=sagen|veser=sehen|udir=hören|tedlar=zuhören|leger=lesen|scriver=schreiben|dumandar=fragen|rispunder=antworten|dar=geben|prender=nehmen|metter=legen / stellen|cumprar=kaufen|pagar=bezahlen|luvrar=arbeiten|durmir=schlafen|gidar=helfen|tschercar=suchen|anflar=finden|spitgar=warten|cuschinar=kochen|lavar=waschen","Jeu cumprel paun.=Ich kaufe Brot.|Jeu mirel in film.=Ich schaue einen Film."],
+ ["verbs3","Verbs 3","Wollen, müssen & mehr","vuler=wollen|puder=können|stuer=müssen|duer=sollen|astgar=dürfen|turnar=zurückkehren|entscheiver=beginnen|viver=leben|murir=sterben|rir=lachen|senudar=schwimmen|cuorer=laufen, rennen|viagiar=reisen|serrar=schliessen|arver=öffnen|duvrar=brauchen|envidar=einladen|engraziar=danken|s'entupar=sich treffen|ir a letg=ins Bett gehen|ir a spass=spazieren gehen","Jeu stoi ir.=Ich muss gehen."],
+ ["sport","Sport e temps liber","Sport & Freizeit","ir cun skis=Ski fahren|ils skis=die Skis|la pista=die Piste|la scola da skis=die Skischule|la gimnastica=das Turnen|il giug=das Spiel|la musica=die Musik|la canzun=das Lied|il film=der Film|il plascher=die Freude / Lust|Has ti plascher da vegnir?=Hast du Lust zu kommen?|Gie, bugen!=Ja, gern!","Nus mein cun skis.=Wir gehen Ski fahren."],
+ ["fiastas","Fiastas","Feste & Wünsche","Nadal=Weihnachten|Nadalnotg=Heiligabend|Bialas fiastas da Nadal!=Schöne Weihnachtstage!|In bien niev onn!=Ein gutes neues Jahr!|sogn Silvester=Silvester|Pastgas=Ostern|Venderdis sogn=Karfreitag|Sontgilcrest=Fronleichnam|la fiasta=das Fest|Cordialmein=Herzlich","Bialas fiastas da Nadal!=Schöne Weihnachtstage!|In bien niev onn!=Ein gutes neues Jahr!"],
+ ["conversaziun","Conversaziun","Sätze für echte Gespräche","Jeu mon a casa.=Ich gehe nach Hause.|Nus vein temps.=Wir haben Zeit.|Cheu dat ei bia neiv.=Hier gibt es viel Schnee.|Jeu sai buc tgei far.=Ich weiss nicht, was tun.|Igl ei bi cheu.=Es ist schön hier.|Quei ei bien.=Das ist gut.|Jeu hai plascher.=Ich freue mich.|Saveis Vus gidar mei?=Können Sie mir helfen?|Jeu stoi ir.=Ich muss gehen.|Tgei fas ti damaun?=Was machst du morgen?","Cheu dat ei bia neiv.=Hier gibt es viel Schnee.|Igl ei bi cheu.=Es ist schön hier."],
+ ["kleider", "Vestgiu", "Kleidung", "il vestgiu=das Kleid|la bragia=die Hose|la camischa=das Hemd|la rassa=der Rock (Kleid)|la giacca=die Jacke|il manti=der Mantel|il calzer=der Schuh|il stival=der Stiefel|la socca=die Socke|la capiala=der Hut|la capetscha=die Kappe, Mütze|il von=der Handschuh|il schal=der Schal|il lismer=der Pullover|la tschenta=der Gürtel|la tastga=die Tasche|ils egliers=die Brille|igl ani=der Ring|trer en=anziehen (Kleider)|trer ora=ausziehen (Kleider)|purtar=tragen", "Il manti ei novs.=Der Mantel ist neu.|Nua ei mia capiala?=Wo ist mein Hut?"],
+ ["haushalt", "En casa", "Haushalt & Wohnung", "l'habitaziun=die Wohnung|il tschaler=der Keller|la scala=die Treppe|il funs=der Boden|la preit=die Wand|la cuviarta=die Decke (Bettdecke)|la pegna=der Ofen|l'ampla=die Lampe|la glisch=das Licht|il tarpun=der Teppich|la scaffa=der Schrank|la frestgera=der Kühlschrank|il taglier=der Teller|la scadiola=die Tasse|il tschadun=der Löffel|il cunti=das Messer|la cazzetta=die Pfanne|la pignatta=der Topf|la butteglia=die Flasche|la candeila=die Kerze|igl iert=der Garten|la seiv=der Zaun|il savun=die Seife|il schigentamauns=das Handtuch|il plumatsch=das Kissen|puzzegiar=putzen|far uorden=aufräumen", "Il cunti ei sin meisa.=Das Messer ist auf dem Tisch.|La cuschina ei gronda.=Die Küche ist gross."],
+ ["koerper2", "Il tgierp 2", "Körper & Gesundheit 2", "la fatscha=das Gesicht|il culiez=der Hals|la spatla=die Schulter|il pèz=die Brust|il schanugl=das Knie|il dent=der Zahn|la lieunga=die Zunge|la levza=die Lippe|la pial=die Haut|il saung=das Blut|igl ies=der Knochen|la barba=der Bart|il frunt=die Stirn|la gaulta=die Wange|il magun=der Magen|il flad=der Atem|la dolur=der Schmerz|la febra=das Fieber|la tuos=der Husten|la plaga=die Wunde|sanganar=bluten", "Jeu hai febra.=Ich habe Fieber.|Jeu hai mal ils dents.=Ich habe Zahnweh."],
+ ["natur2", "Aura e natira", "Wetter & Natur 2", "la plievgia=der Regen|il luft=der Wind, die Luft|la nibla=die Wolke|la tschaghera=der Nebel|il temporal=das Gewitter|il cametg=der Blitz|il tun=der Donner|la furtina=der Sturm|la calira=die Hitze|l'aria=die Luft|la tiara=die Erde|il fiug=das Feuer|la mar=das Meer|l'insla=die Insel|la riva=das Ufer|la fontauna=die Quelle, Brunnen|igl ual=der Bach|la collina=der Hügel|la plonta=der Baum|il rom=der Ast|la jarva=das Gras|la ragisch=die Wurzel|il larisch=die Lärche|il buliu=der Pilz|la bacca=die Beere|plover=regnen|neiver=schneien", "Ei plova.=Es regnet.|Ei neiva.=Es schneit."],
+ ["tiere2", "Animals 2", "Tiere 2", "il piertg=das Schwein|igl asen=der Esel|il vadi=das Kalb|il tambur=der Stier|il bov=der Ochse|la lieur=der Hase|il cavriel=das Reh|l'evla=der Adler|la columba=die Taube|l'enta=die Ente|l'auca=die Gans|il tgiet=der Hahn|la forella=die Forelle|la siarp=die Schlange|la rauna=der Frosch|la mustga=die Fliege|il muschin=die Mücke|la furmicla=die Ameise|il falien=die Spinne|la tschitta=der Schmetterling|il plugl=die Laus|il vierm=der Wurm|il camutsch=die Gämse", "Il piertg ei gronds.=Das Schwein ist gross.|La rauna ei verda.=Der Frosch ist grün."],
+ ["essen2", "Magliar 2", "Essen 2", "il truffel=die Kartoffel|il ris=der Reis|las pastas=die Teigwaren|la suppa=die Suppe|la salata=der Salat|la ligiongia=die Wurst|il schambun=der Schinken|la carnpiertg=der Speck|la groma=der Rahm|il jogurt=das Joghurt|il pér=die Birne|la tscherescha=die Kirsche|il prem=die Pflaume|l'iua=die Traube|la citrona=die Zitrone|l'oranscha=die Orange|la nusch=die Nuss|la tomata=die Tomate|la tschaguola=die Zwiebel|igl agl=der Knoblauch|la riebla=die Karotte|il fav=die Bohne|la petta=der Kuchen|la tschugalata=die Schokolade|igl ieli=das Öl|igl ischiu=der Essig|il peiver=der Pfeffer|il suc=der Saft|la fom=der Hunger|la seit=der Durst|il past=die Mahlzeit|cuer=kochen (garen), backen|gustar=schmecken, kosten", "Jeu hai fom.=Ich habe Hunger.|Jeu hai seit.=Ich habe Durst."],
+ ["berufe", "Mistregns", "Berufe", "il pur=der Bauer|la pura=die Bäuerin|il cuschinier=der Koch|il camerier=der Kellner|il vendider=der Verkäufer|il pasterner=der Bäcker|il mazzer=der Metzger|il scrinari=der Schreiner|il miradur=der Maurer|il fravi=der Schmied|il plevon=der Pfarrer|il polizist=der Polizist|il derschader=der Richter|igl advocat=der Anwalt|la tgirunza=die Pflegerin|il pastur=der Hirt|il cascher=der Senn (Käser)|il catschadur=der Jäger|il guarduauls=der Förster|il menader=der Fahrer, Leiter|il luvrer=der Arbeiter|il schef=der Chef|il directur=der Direktor|il president=der Präsident|il secretari=der Sekretär", "Miu bab ei pur.=Mein Vater ist Bauer.|Mia sora ei magistra.=Meine Schwester ist Lehrerin."],
+ ["gefuehle", "Sentiments", "Gefühle", "l'amur=die Liebe|il cletg=das Glück|la tema=die Angst|la legria=die Freude|il cordoli=die Trauer|la speronza=die Hoffnung|la furia=die Wut, Zorn|il ruaus=die Ruhe|il quitau=die Sorge|la curascha=der Mut|la vergugna=die Scham|losch=stolz|la scuidonza=der Neid|igl odi=der Hass|la pazienzia=die Geduld|il dubi=der Zweifel|carezar=lieben|sperar=hoffen|temer=fürchten|bargir=weinen|surrir=lächeln", "Jeu hai tema.=Ich habe Angst.|Quei ei in grond cletg!=Das ist ein grosses Glück!"],
+ ["verkehr", "Viagiar", "Verkehr & unterwegs", "il velo=das Velo, das Fahrrad|igl aviun=das Flugzeug|il bastiment=das Schiff|il camiun=der Lastwagen|il tram=das Tram|la fermada=die Haltestelle|il bigliet=das Billett, Fahrkarte|la sortida=der Ausgang|l'entrada=der Eingang|il cantun=die Ecke|la cruschada=die Kreuzung|il tunnel=der Tunnel|il pass=der Pass|il cunfin=die Grenze|la carta=die Karte|a seniester=links|da vart dretga=rechts|agradora=geradeaus|ir cun auto=mit dem Auto fahren|sgular=fliegen|partir=abfahren|arrivar=ankommen", "Nua ei la fermada?=Wo ist die Haltestelle?|Il tren arriva.=Der Zug kommt an."],
+ ["einkauf", "Cumprar", "Einkaufen & Geld", "la fiera=der Markt|il prezi=der Preis|il franc=der Franken|il rap=der Rappen|il quen=die Rechnung|la cassa=die Kasse|il client=der Kunde|il regal=das Geschenk|il pachet=das Paket|la brev=der Brief|la marca=die Marke|la gasetta=die Zeitung|bienmarcau=billig|custeivel=teuer|gratis=gratis|vender=verkaufen|empustar=bestellen|regalar=schenken|tarmetter=schicken", "Tgei cuosta quei?=Was kostet das?|Quei ei bienmarcau.=Das ist billig."],
+ ["verben3", "Verbs 3", "Noch mehr Verben", "restar=bleiben|patertgar=denken|crer=glauben|sentir=fühlen|manegiar=meinen|mussar=zeigen|raquintar=erzählen|declarar=erklären|emblidar=vergessen|seregurdar=sich erinnern|empruar=versuchen|calar=aufhören|trer=ziehen|botschar=stossen|fierer=werfen|curdar=fallen|siglir=springen|seser=sitzen|scher=liegen|muntar=steigen|conduir=führen|ir suenter=folgen|entupar=treffen, begegnen|visitar=besuchen|piarder=verlieren|gudignar=gewinnen|muncar=fehlen|enconuscher=kennen|exercitar=üben|baghegiar=bauen|tagliar=schneiden|rumper=brechen|emplenir=füllen|svidar=leeren|eleger=wählen|brattar=tauschen|parter=teilen|dumbrar=zählen|quintar=rechnen, zählen|malegiar=malen|dessignar=zeichnen|clamar=rufen|bisbigliar=flüstern|lubir=erlauben|scumandar=verbieten|salvar=retten|proteger=schützen|maridar=heiraten|crescher=wachsen|flurir=blühen|schelar=frieren|suar=schwitzen|fimar=rauchen|pescar=fischen|catschar=jagen|mulscher=melken|segar=mähen|plantar=pflanzen|raccoltar=ernten", "Jeu hai emblidau il cudisch.=Ich habe das Buch vergessen.|Nus mein a visitar la tatta.=Wir gehen die Grossmutter besuchen."],
+ ["adj2", "Adjectivs", "Mehr Eigenschaften", "lad=breit|stretg=schmal, eng|gries=dick|satel=dünn|profund=tief|rodund=rund|git=spitz|lom=weich|glat=glatt|bletsch=nass|sec=trocken|net=sauber|tschuf=schmutzig|dultsch=süss|asch=sauer|amar=bitter|ensalau=salzig|scharf=scharf|frestg=frisch|marschaun=faul|flissi=fleissig|perdert=klug|tup=dumm|amureivel=nett, freundlich|curteseivel=höflich|recli=ehrlich|curaschus=mutig|quiet=ruhig|canerus=laut, lärmig|bufatg=leise, sanft|selvadi=wild|dumiesti=zahm|staunchel=müde|famau=hungrig|sadulau=satt|famus=berühmt|enconuschent=bekannt|jester=fremd|impurtont=wichtig|pusseivel=möglich|nunpusseivel=unmöglich|dretg=richtig, recht|fauls=falsch|egual=gleich|different=verschieden|entir=ganz|miez=halb|vit=leer|segir=sicher|malsegir=gefährlich, unsicher|cumadeivel=bequem|modern=modern|baul=früh|tard=spät|maneivel=nah|lunsch=weit, fern|biet=hübsch", "Jeu sun staunchels.=Ich bin müde. (Mann)|L'aua ei freida.=Das Wasser ist kalt."],
+ ["adv2", "Pleds pigns", "Kleine Wörter: wann, wo, wie", "surdamaun=übermorgen|stiarsas=vorgestern|enqualga=manchmal|darar=selten|igl emprem=zuerst|finalmein=endlich|anetgamein=plötzlich|puspei=wieder|ensemen=zusammen|persul=allein|forsa=vielleicht|natiralmein=natürlich|bugen=gern|avunda=genug|bunamein=fast|circa=ungefähr|dapertut=überall|ora=draussen, hinaus|endadens=drinnen|si=oben, hinauf|giu=unten, hinunter|davon=vorne|tuttina=trotzdem|schebein=obwohl|damai che=weil|avon che=bevor|mobein=sondern|pia=also", "Forsa vegn el damaun.=Vielleicht kommt er morgen.|Jeu mon bugen a scola.=Ich gehe gern zur Schule."],
+ ["schule2", "Scola 2", "Schule & Lernen 2", "il cudischet=das Heft, Büchlein|il rispli=der Bleistift|il culi=der Kugelschreiber|il pupi=das Papier|la tabla=die Wandtafel|il plaid=das Wort|la frasa=der Satz|il lungatg=die Sprache|il numer=die Zahl, Nummer|la nota=die Note|las vacanzas=die Ferien|la pausa=die Pause|il pensum=die Aufgabe|l'errur=der Fehler|igl exercezi=die Übung|il pledari=das Wörterbuch|l'historia=die Geschichte|la matematica=die Mathematik|la scienzia=die Wissenschaft|il cuors=der Kurs", "Jeu hai fatg ina errur.=Ich habe einen Fehler gemacht.|Igl ei pausa.=Es ist Pause."],
+ ["freizeit", "Temps liber", "Freizeit & Sport", "l'excursiun=der Ausflug|la viandada=die Wanderung|igl hotel=das Hotel|il hosp=der Gast|la tenda=das Zelt|il ballapei=der Fussball|l'equipa=die Mannschaft|la concurrenza=der Wettkampf|la victoria=der Sieg|la finamira=das Ziel|il teater=das Theater|il kino=das Kino|il maletg=das Bild|la fotografia=das Foto|il concert=das Konzert|igl instrument=das Instrument|la ghitara=die Gitarre|la violina=die Geige|viandar=wandern|reiver=klettern|sebugnar=baden|il schlet=der Schlitten", "Nus mein a viandar.=Wir gehen wandern.|Jeu giugel ballapei.=Ich spiele Fussball."],
+ ["abstrakt", "Ideas", "Abstrakte Begriffe", "la veta=das Leben|la mort=der Tod|il mund=die Welt|la patria=die Heimat|la cultura=die Kultur|la tradiziun=die Tradition|l'isonza=der Brauch|la lescha=das Gesetz|la pasch=der Frieden|l'uiara=der Krieg|la libertad=die Freiheit|la verdad=die Wahrheit|la manzegna=die Lüge|l'idea=die Idee|il motiv=der Grund, Motiv|la caschun=die Ursache|la consequenza=die Folge|il problem=das Problem|la soluziun=die Lösung|igl agid=die Hilfe|il prighel=die Gefahr|la reussida=der Erfolg|la fin=das Ende|l'entschatta=der Anfang|la part=der Teil|la fuorma=die Form|la grondezia=die Grösse|la colur=die Farbe|la biarezia=die Menge|il liug=der Ort|la direcziun=die Richtung|il mument=der Moment|il tschentaner=das Jahrhundert|il futur=die Zukunft|il vargau=die Vergangenheit|il present=die Gegenwart", "Quei ei in problem.=Das ist ein Problem.|Engraziel per igl agid!=Danke für die Hilfe!"],
+ ["pleds", "Pleds impurtonts", "Wichtige kleine Wörter 2", "denton=aber, jedoch|dapi=seit|dapli=mehr|empau=ein bisschen, ziemlich|memia=zu (sehr), zu viel|vinavon=weiter, fort|gest=genau, gerade|entochen=bis|anavos=zurück, rückwärts|uonn=dieses Jahr, heuer|tras=durch|tenor=gemäss, laut|insumma=kurz gesagt, kurzum|meglier=besser|plitost=eher, lieber|entuorn=um, herum, ungefähr|davart=über, betreffend|propi=wirklich, tatsächlich|plinavon=ausserdem, ferner|ditg=lange|tuttenina=auf einmal, plötzlich|strusch=kaum|numnadamein=nämlich|cunzun=besonders, vor allem|schizun=sogar|medemamein=ebenso, gleichfalls|gnanc=nicht einmal|actualmein=gegenwärtig, zurzeit|schiglioc=sonst|sulet=einzig, allein, nur|oravontut=vor allem|semplamein=einfach|plaunsiu=langsam, gemächlich|mintgaton=manchmal, ab und zu|veramein=wirklich, wahrlich|atgnamein=eigentlich|silsuenter=danach, darauf|segiramein=sicher, gewiss|inaga=einmal, einst|magari=allenfalls, eigentlich|naturalmein=natürlich|immediat=sofort, unmittelbar|silmeins=mindestens, wenigstens|zun=sehr, überaus|quasi=fast, beinahe|daditg=längst, seit langem|dacuort=kürzlich, bald|mintgamai=jedes Mal, jeweils|dapresent=derzeit, zurzeit|probablamein=wahrscheinlich|tuttafatg=ganz, vollkommen|daveras=im Ernst, tatsächlich|perfin=sogar|zanua=irgendwo|ordvart=abseits, ausserhalb|daferton=inzwischen, derweil|perencunter=dagegen, hingegen|ladinamein=sogleich, unverzüglich|surtut=vor allem, hauptsächlich|regularmein=regelmässig|dabot=schnell, rasch|mintgadi=täglich, jeden Tag|directamein=direkt|zacu=irgendwann|allura=dann, damals|beinenqual=manch einer|persunalmein=persönlich|zaco=irgendwie|sinquei=daraufhin|enqualin=irgendeiner, mancher|dameins=weniger|perpeten=ewig, endlos|apparentamein=anscheinend|prest=bald, fast|trasora=ständig, die ganze Zeit|schegie=obschon|primarmein=zuerst, erstens|visavi=gegenüber|principalmein=hauptsächlich|precautamein=vorsichtig|auter / autra=anderer / andere|secapescha=natürlich, versteht sich", "Mo in mument.=Nur einen Moment.|Quei ei buca l'emprema ga.=Das ist nicht das erste Mal."],
+ ["societad", "Societad", "Gesellschaft & Alltag", "la caussa=die Sache|il project=das Projekt|il cass=der Fall|il success=der Erfolg|la regiun=die Region, die Gegend|la gruppa=die Gruppe|la famiglia=die Familie|la moda=die Art und Weise|il plaz=der Platz, der Raum|la situaziun=die Situation, die Lage|la politica=die Politik|igl exempel=das Beispiel|il cussegl=der Rat|il center=das Zentrum, die Mitte|il sustegn=die Unterstützung|igl interess=das Interesse|la giuventetgna=die Jugend|la discussiun=die Diskussion|la qualitad=die Qualität|la purschida=das Angebot|la pusseivladad=die Möglichkeit|il punct=der Punkt|il svilup=die Entwicklung|la societad=die Gesellschaft|il diember=die Anzahl|la memoria=das Gedächtnis, die Erinnerung|la regenza=die Regierung|la decisiun=die Entscheidung|il survetsch=der Dienst|la scolaziun=die Ausbildung|la cuolpa=die Schuld|igl engaschi=der Einsatz|la segirtad=die Sicherheit|ils basegns=der Bedarf, das Bedürfnis|il resultat=das Resultat, das Ergebnis|il program=das Programm|la schanza=die Chance|l'impressiun=der Eindruck|il carstgaun=der Mensch|l'elecziun=die Wahl|la raschun=der Grund, das Recht|il sistem=das System|l'organisaziun=die Organisation|il moviment=die Bewegung|la prestaziun=die Leistung|la persuna=die Person|il respect=der Respekt|la populaziun=die Bevölkerung|il donn=der Schaden|la muntada=die Bedeutung|igl eveniment=das Ereignis|la rolla=die Rolle|igl avantatg=der Vorteil|la cumissiun=die Kommission|la polizia=die Polizei|l'experientscha=die Erfahrung|l'armada=die Armee|il principi=der Grundsatz, der Anfang|il traffic=der Verkehr|la critica=die Kritik|igl ambient=die Umgebung, die Umwelt|l'administraziun=die Verwaltung|la relaziun=die Beziehung|la posiziun=die Stellung, die Lage|la pressiun=der Druck|il territori=das Gebiet|il signur=der Herr|l'informaziun=die Information|igl accident=der Unfall|la differenza=der Unterschied|la crisa=die Krise|la proposta=der Vorschlag, der Antrag|l'alternativa=die Alternative|la maioritad=die Mehrheit|il departament=das Departement|la regla=die Regel, die Norm|il factum=die Tatsache|la maniera=die Art, das Benehmen|l'instituziun=die Einrichtung|l'identitad=die Identität|la visiun=die Vision|la reacziun=die Reaktion|la munconza=der Mangel|la controlla=die Kontrolle|la fidonza=das Vertrauen|l'attenziun=die Aufmerksamkeit|l'expressiun=der Ausdruck|la tendenza=die Tendenz, der Trend|la vendetga=die Rache|la naschientscha=die Geburt|la carriera=die Karriere|il document=das Dokument|la squadra=die Mannschaft|il giubileum=das Jubiläum|la vischinonza=die Nachbarschaft, die Nähe|la vegliadetgna=das Alter|la tgira=die Pflege|la formaziun=die Bildung, die Ausbildung|il senn=der Sinn|il contact=der Kontakt|la realitad=die Wirklichkeit|l'existenza=das Dasein, die Existenz|il destin=das Schicksal|il termin=die Frist, der Termin|la favur=der Gefallen, die Gunst|il process=der Prozess|il datum=das Datum|il vischinadi=die Nachbarschaft, das Dorf|la taglia=die Steuer", "Quei ei siu problem.=Das ist sein Problem.|Tut vegn bien.=Alles wird gut."],
+ ["economia", "Economia", "Arbeit & Wirtschaft", "il marcau=der Handel, der Markt|il menaschi=der Betrieb|l'agricultura=die Landwirtschaft|l'economia=die Wirtschaft|la construcziun=der Bau|ils daners=das Geld|la tecnica=die Technik|il baghetg=das Gebäude|il product=das Produkt|la paga=der Lohn|il biro=das Büro|la banca=die Bank|la buorsa=die Börse, der Geldbeutel|la maschina=die Maschine|il credit=der Kredit|la vendita=der Verkauf|la valur=der Wert|la pensiun=die Pension, die Rente|il material=das Material|il telefonin=das Handy, das Natel|la viafier=die Eisenbahn|il plan=der Plan|il cuost=die Kosten|la firma=die Firma|il contract=der Vertrag|il transport=der Transport|l'offerta=das Angebot, die Offerte|il consum=der Verbrauch, der Konsum|il possess=der Besitz|la reducziun=die Ermässigung|igl artechel=der Artikel|igl apparat=der Apparat, das Gerät|il motor=der Motor|l'electricitad=die Elektrizität|l'energia=die Energie|igl internet=das Internet|la metoda=die Methode|igl emprendissadi=die Lehre (Ausbildung)|il rest=der Rest", "Jeu mon a luvrar.=Ich gehe arbeiten.|Con fa quei?=Wie viel macht das?"],
+ ["cultura2", "Cultura", "Kultur & Freizeit 2", "il chor=der Chor|la cuorsa=das Rennen, die Fahrt|il sport=der Sport|l'ustria=das Gasthaus, die Beiz|l'exposiziun=die Ausstellung|la viseta=der Besuch|la surpresa=die Überraschung|il cant=der Gesang|il bogn=das Bad|la tribuna=die Tribüne|il publicum=das Publikum|il discuors=die Rede, das Gespräch|il museum=das Museum|il siemi=der Traum|il radio=das Radio|la partenza=die Abfahrt, der Start|la sala=der Saal|igl humor=der Humor|il giavisch=der Wunsch|il divertiment=die Unterhaltung|igl artist=der Künstler|il club=der Klub|la praula=das Märchen|la litteratura=die Literatur|igl usit=der Brauch, die Sitte|il festival=das Festival|la televisiun=das Fernsehen|igl art=die Kunst|il roman=der Roman|il dialog=der Dialog|il retg=der König|il simbol=das Symbol|la religiun=die Religion|l'oraziun=das Gebet|la pleiv=die Pfarrei|il santeri=der Friedhof|il bal=der Ball, der Tanz|il calender=der Kalender|il stil=der Stil|l'honur=die Ehre|la cumpignia=die Gesellschaft, die Begleitung|il cumpliment=das Kompliment|la scena=die Szene, die Bühne|l'orgla=die Orgel|il clavazin=das Klavier|la caplutta=die Kapelle|il musicist=der Musiker|il scribent=der Schriftsteller|il spass=der Spass, der Witz|il gimnasi=das Gymnasium|la melodia=die Melodie|igl hobi=das Hobby|il premi=der Preis, die Auszeichnung|igl orchester=das Orchester|il trenament=das Training|il deletg=die Freude, das Vergnügen|il renum=der Ruhm, der Ruf|la destinaziun=das Reiseziel|la scuntrada=die Begegnung|l'halla=die Halle|igl idiom=das Idiom|la crusch=das Kreuz|igl autur=der Autor|la messa=die Messe (Gottesdienst)", "La musica ei aunc adina cheu.=Die Musik ist immer noch da.|Oz fetsch jeu liber.=Heute habe ich frei."],
+ ["gefuehle2", "Tgierp e sentiments", "Körper & Gefühle 2", "la tristezia=die Traurigkeit|la panica=die Panik|la ventira=das Glück, das Schicksal|il gust=der Geschmack, die Lust|la carezia=die Liebe, die Zuneigung|l'egliada=der Blick|il sentiment=das Gefühl|il silenzi=die Stille, das Schweigen|il spért=der Geist|la cunscienzia=das Gewissen|la bellezia=die Schönheit|il tgierp=der Körper|la testa=der Kopf|la schuiala=die Schulter, die Achsel|la terapia=die Therapie|il docter=der Arzt, der Doktor|la spisa=die Speise, die Nahrung|il sitg=der Schluck|la tualetta=die Toilette|la cigaretta=die Zigarette|il canapè=das Sofa, das Kanapee|la sedia=der Sitz, der Stuhl", "Jeu hai mo ina speronza.=Ich habe nur eine Hoffnung.|Ei quei nausch?=Ist das schlimm?"],
+ ["natira3", "Natira 3", "Natur & Land", "la natira=die Natur|la lenna=das Holz (Brennholz)|il lenn=der Balken, das Holz|igl animal=das Tier|la pesca=die Fischerei|il clavau=die Scheune, der Heustall|il terren=das Gelände, der Boden|il camp=das Feld, das Lager|il mulin=die Mühle|il nord=der Norden|il sid=der Süden|il fein=das Heu|la cuntrada=die Landschaft|la biestga=das Vieh|l'umbriva=der Schatten|l'atmosfera=die Atmosphäre, die Stimmung|la fossa=das Grab, die Grube|il fier=das Eisen|la reit=das Netz|la selvaschina=das Wild|il clima=das Klima|il pastg=die Weide, das Gras|la foppa=die Mulde, die Senke|il sablun=der Sand|la stagiun=die Jahreszeit, die Saison|igl ost=der Osten|il vest=der Westen|il bein puril=der Bauernhof|il fumegl=der Knecht|il baun=die Bank|la distanza=die Entfernung|il suttetg=die Unterkunft|l'abundonza=die Fülle, der Überfluss|la rihezia=der Reichtum", "Quella vacca dat bia latg.=Diese Kuh gibt viel Milch.|Ha ei aunc neiv si cuolm?=Hat es auf dem Berg noch Schnee?"],
+ ["verbs4", "Verbs 4", "Verben für Fortgeschrittene", "realisar=verwirklichen, realisieren|spargnar=sparen|contonscher=erreichen|promover=fördern|cuntinuar=fortfahren, weitermachen|menar=führen|tener=halten, behalten|valer=gelten, wert sein|daventar=werden, geschehen|guder=geniessen|encurir=suchen|decider=entscheiden|succeder=geschehen, folgen|organisar=organisieren|imaginar=sich vorstellen|secuntener=sich benehmen|separticipar=teilnehmen|migliurar=verbessern|surprender=übernehmen, überraschen|mantener=erhalten, beibehalten|orientar=informieren, orientieren|sittar=schiessen|entrar=eintreten|cumparegliar=vergleichen|agir=handeln|formar=bilden, formen|tschentar=setzen, stellen|perschuader=überzeugen|scaldar=heizen, wärmen|sesviluppar=sich entwickeln|acceptar=akzeptieren, annehmen|cussegliar=beraten|registrar=registrieren, eintragen|midar=ändern, wechseln|procurar=besorgen, dafür sorgen|exister=existieren|sustener=unterstützen|cumbatter=kämpfen|semussar=sich zeigen|sesentir=sich fühlen|defender=verteidigen|fugir=fliehen|pitir=leiden|giudicar=beurteilen|crear=schaffen, gründen|producir=herstellen|remplazzar=ersetzen|rimnar=sammeln|passar=vorbeigehen, verbringen|impedir=verhindern|admirar=bewundern|annunziar=ankündigen|eruir=herausfinden|desister=verzichten|tradir=verraten|collaborar=zusammenarbeiten", "El vegn a restar.=Er wird bleiben.|Sas mussar a mi co quei va?=Kannst du mir zeigen, wie das geht?"],
+ ["adj3", "Adjectivs 2", "Eigenschaften für Fortgeschrittene", "medem / medema=derselbe / dieselbe|sempel / sempla=einfach|special=besonders, speziell|ver / vera=wahr, echt|serius=ernst, seriös|confus=verwirrt, konfus|capeivel=verständlich|cumin=gemeinsam, allgemein|semegliont=ähnlich|stupent=herrlich, prächtig|ruasseivel=ruhig, gelassen|cert / certa=gewiss, bestimmt|aviert / aviarta=offen|human=menschlich|mender=schlechter, schlimmer|immens=unermesslich, riesig|interessant=interessant|necessari=notwendig|actual=aktuell|curios=seltsam, merkwürdig|total=total, vollständig|perfetg=perfekt|precis=genau, präzis|mundial=weltweit|miserabel=elend, miserabel|professiunal=beruflich, professionell|social=sozial|cultural=kulturell|regiunal=regional|federal=eidgenössisch|internaziunal=international|naziunal=national|local=lokal|public=öffentlich|general=allgemein|essenzial=wesentlich|principal=hauptsächlich|finanzial=finanziell|cantunal=kantonal|communabel=gemeinsam|numerus=zahlreich|tudestg=deutsch|svizzer=schweizerisch|franzos=französisch|engles=englisch|exact=exakt, pünktlich", "Quei ei buca grev.=Das ist nicht schwer.|Quei ei lev.=Das ist leicht."],
+ ["zahlen2", "Dumbrar 2", "Zahlen, Zeit & Mengen", "ventgin=einundzwanzig|ventgadus=zweiundzwanzig|duatschien=zweihundert|treitschien=dreihundert|quatertschien=vierhundert|tschuntschien=fünfhundert|duamelli=zweitausend|il milliun=die Million|secund=zweiter|tierz=dritter|quart=vierter, Viertel|tschunavel=fünfter|sisavel=sechster|siatavel=siebter|otgavel=achter|novavel=neunter|dieschavel=zehnter|la secunda=die Sekunde|il quart d'ura=die Viertelstunde|il suentermiezdi=der Nachmittag|la mesanotg=die Mitternacht|il kilo=das Kilo|il liter=der Liter|il toc=das Stück|la quantitad=die Menge|in tec=ein bisschen|enstagl=anstatt, statt|excepiu=ausgenommen, ausser|dano=ausser, es sei denn", "Igl ei las nov.=Es ist neun Uhr.|Sis ed aunc nov fan quendisch.=Sechs und neun macht fünfzehn."],
+ ["frasas1", "Frasas vivas 1", "Echte Sätze 1 (Common Voice)", "Igl ei las nov.=Es ist neun Uhr.|El ha seit.=Er hat Durst.|Quei ei buca grev.=Das ist nicht schwer.|Da tgei uras vegns a casa oz?=Um wie viel Uhr kommst du heute nach Hause?|Damaun ei aunc in di!=Morgen ist auch noch ein Tag!|Con fa quei?=Wie viel macht das?|Jeu hai bugen caschiel.=Ich mag Käse.|Fas aunc la duscha avon che ir?=Duschst du noch, bevor du gehst?|E tgei vein nus oz?=Und was haben wir heute?|Danunder eis ti?=Woher bist du?|Oz fetsch jeu nuot pli.=Heute mache ich nichts mehr.|Tgei fas oz?=Was machst du heute?|Con veglia eis ella?=Wie alt ist sie?|El beiba mintga di siu migiel vin.=Er trinkt jeden Tag sein Glas Wein.|Has giu avunda?=Hast du genug gehabt?|Ti has in affon?=Du hast ein Kind?|El ha buca bugen salata.=Er mag keinen Salat.|Mein a casa.=Gehen wir nach Hause.", "El ha seit.=Er hat Durst.|Danunder eis ti?=Woher bist du?|Igl ei las nov.=Es ist neun Uhr."],
+ ["frasas2", "Frasas vivas 2", "Echte Sätze 2 (Common Voice)", "Ei quei tut?=Ist das alles?|Mo in mument.=Nur einen Moment.|Ella ei fetg biala.=Sie ist sehr schön.|Negin di enzatgei.=Niemand sagt etwas.|Miu buob va a scola.=Mein Junge geht zur Schule.|Danunder has ti quei ani?=Woher hast du diesen Ring?|Tgei fas gliendisdis sera?=Was machst du am Montagabend?|Oz cuschina miu frar grond.=Heute kocht mein grosser Bruder.|Ellas van cul tren.=Sie fahren mit dem Zug.|Jeu vi baghegiar in um da neiv.=Ich will einen Schneemann bauen.|Lu eis ei bien.=Dann ist es gut.|Tgei fa l'aura damaun?=Wie wird das Wetter morgen?|Jeu mon ussa a casa.=Ich gehe jetzt nach Hause.|Igl ei uras dad ir a letg.=Es ist Zeit, ins Bett zu gehen.|Igl ei gia vargau in'ura.=Es ist schon eine Stunde vergangen.|Quei ei siu problem.=Das ist sein Problem.|Fas ti tscheina?=Machst du das Abendessen?|E co va ei cun quei?=Und wie steht es damit?", "Ei quei tut?=Ist das alles?|Mo in mument.=Nur einen Moment.|Lu eis ei bien.=Dann ist es gut."],
+ ["frasas3", "Frasas vivas 3", "Echte Sätze 3 (Common Voice)", "La sortida ei davon dretg.=Der Ausgang ist vorne rechts.|Jeu mon a luvrar.=Ich gehe arbeiten.|La mumma vegn.=Die Mutter kommt.|El va cun velo.=Er fährt Velo.|Jeu sun el tren.=Ich bin im Zug.|Con spert va tiu auto?=Wie schnell fährt dein Auto?|Quei ei ina brev, ni?=Das ist ein Brief, oder?|La musica ei aunc adina cheu.=Die Musik ist immer noch da.|Oz fetsch jeu liber.=Heute habe ich frei.|Co va quei?=Wie geht das?|Ti has bugen carn.=Du magst Fleisch.|La habitaziun ei pintga.=Die Wohnung ist klein.|Jeu hai buca peda da far vacanzas.=Ich habe keine Zeit, Ferien zu machen.|Tgi che va plaun va saun.=Wer langsam geht, geht gesund. (Sprichwort)|Sas mussar a mi co quei va?=Kannst du mir zeigen, wie das geht?|Jeu mon a pei.=Ich gehe zu Fuss.|Essas vus il bab?=Sind Sie der Vater?|Pertgei essan nus aunc cheu?=Warum sind wir noch hier?", "Co va quei?=Wie geht das?|El va cun velo.=Er fährt Velo.|La mumma vegn.=Die Mutter kommt."],
+ ["frasas4", "Frasas vivas 4", "Echte Sätze 4 (Common Voice)", "Tgi di quei?=Wer sagt das?|Jeu sai buca nua.=Ich weiss nicht, wo.|Quella vacca dat bia latg.=Diese Kuh gibt viel Milch.|Jeu hai buca pli raps en buorsa.=Ich habe kein Geld mehr im Geldbeutel.|Ellas han bugen dultsch.=Sie mögen Süsses.|Els ein puspei sin viadi.=Sie sind wieder auf Reisen.|Quei ei buca miu problem.=Das ist nicht mein Problem.|Ei quei nausch?=Ist das schlimm?|Quei ei gia tut.=Das ist schon alles.|Quei ei lev.=Das ist leicht.|Ti vegns a veser in pign tgaun.=Du wirst einen kleinen Hund sehen.|Quei ei aschia.=Das ist so.|Quei ei schliet.=Das ist schlecht.|Jeu sai aunc buca sche jeu vegnel.=Ich weiss noch nicht, ob ich komme.|Tgei fas en cuschina?=Was machst du in der Küche?|Sis ed aunc nov fan quendisch.=Sechs und neun macht fünfzehn.|Tgei lungatg ei quei?=Welche Sprache ist das?|El vegn a restar.=Er wird bleiben.", "Tgi di quei?=Wer sagt das?|Quei ei aschia.=Das ist so.|Quei ei lev.=Das ist leicht."],
+ ["frasas5", "Frasas vivas 5", "Echte Sätze 5 (Common Voice)", "Nus mein gievgia cun skis.=Wir gehen am Donnerstag Ski fahren.|Na, jeu mon aunc a scola.=Nein, ich gehe noch zur Schule.|Ha ei aunc neiv si cuolm?=Hat es auf dem Berg noch Schnee?|Buca fetg lunsch.=Nicht sehr weit.|Igl emprem la giacca, lu las caultschas.=Zuerst die Jacke, dann die Hose.|Nus vein bugen maluns.=Wir mögen Maluns.|Quei ei buca l'emprema ga.=Das ist nicht das erste Mal.|Jeu prendel il latg ord la frestgera.=Ich nehme die Milch aus dem Kühlschrank.|Damaun cuschina mia sora pintga.=Morgen kocht meine kleine Schwester.|Ei negin a casa?=Ist niemand zu Hause?|Nua vas ussa?=Wohin gehst du jetzt?|Tut vegn bien.=Alles wird gut.|Jeu hai l'aua tochen culiez.=Mir steht das Wasser bis zum Hals.|Jeu hai aunc in paun en fuorn.=Ich habe noch ein Brot im Ofen.|Gie ni na?=Ja oder nein?|Ina tgirunza porta te.=Eine Pflegerin bringt Tee.|Il medem eis ei era tier nus.=Bei uns ist es genauso.|Jeu hai mo ina speronza.=Ich habe nur eine Hoffnung.", "Gie ni na?=Ja oder nein?|Tut vegn bien.=Alles wird gut.|Buca fetg lunsch.=Nicht sehr weit."],
+ ["frasas6", "Frasas vivas 6", "Echte Sätze 6 (Common Voice)", "Jeu sun sia mumma!=Ich bin seine Mutter!", "Jeu sun sia mumma!=Ich bin seine Mutter!"]
+];
+const parse=s=>s?s.split("|").map(p=>p.split("=")):[];
+const UNITS=U.map(([id,rm,de,w,s,note])=>({id,rm,de,w:parse(w),s:parse(s),note}));
+const chunk=(a,n)=>{const k=Math.ceil(a.length/n),sz=Math.ceil(a.length/k);return[...Array(k)].map((_,i)=>a.slice(i*sz,(i+1)*sz))};
+const LESSONS=UNITS.flatMap(u=>{const parts=chunk(u.w,10);return parts.map((w,k)=>({id:u.id+"-"+k,u,k,n:parts.length,w,s:u.s.filter((_,i)=>i%parts.length===k)}))});
+
+const READ=[
+ {t:"La fabla: L'uolp ed il tgaper",src:"Wikipedia «Sursilvan» (Fabel nach La Fontaine)",l:[["L'uolp era puspei inagada fomentada.","Der Fuchs war wieder einmal hungrig."],["Cheu ha ella viu sin in pegn in tgaper che teneva in toc caschiel en siu bec.","Da sah er auf einer Föhre einen Raben, der ein Stück Käse in seinem Schnabel hielt."]],q:["Tgei teneva il tgaper en siu bec?",["in toc caschiel","in toc paun","in meil"],0]},
+ {t:"Dal Fegl ufficial Surselva",src:"Amtsblatt Surselva, Disentis 2026",l:[["Las lavurs entscheivan gliendisdis, ils 26.01.2026 e cuozzan probabel entochen ils 23.02.2026.","Die Arbeiten beginnen am Montag, 26.01.2026, und dauern voraussichtlich bis zum 23.02.2026."],["Il spurtegl dall'administraziun communala resta serraus venderdis, ils 20 da mars 2026.","Der Schalter der Gemeindeverwaltung bleibt am Freitag, 20. März 2026, geschlossen."]],q:["Cura entscheivan las lavurs?",["gliendisdis","venderdis","dumengia"],0]},
+ {t:"In salid da Nadal",src:"Gemeindemagazin Disentis/Mustér",l:[["Bialas fiastas da Nadal ed in bien niev onn!","Schöne Weihnachtstage und ein gutes neues Jahr!"]],q:["Tgei vul dir «in bien niev onn»?",["ein gutes neues Jahr","ein schöner Tag","gute Nacht"],0]},
+ {t:"Il dialog",src:"graubuenden.ch",l:[["Bien di, co vai?","Guten Tag, wie geht's?"],["Engraziel, ei va pulit.","Danke, es geht prima."]],q:["Co va ei?",["pulit","malsauns","freid"],0]}
+];
+
+/* ================= Lesehilfe (Sursilvan → deutsche Lautschrift) ================= */
+const V="aeiouàèéòù";
+function pron(s){
+  const w=s.toLowerCase();let o="";
+  for(let i=0;i<w.length;){
+    const r=w.slice(i),n=k=>w[i+k]||"";
+    if(r.startsWith("tsch")){o+="tsch";i+=4;continue}
+    if(r.startsWith("tg")){o+="tj";i+=2;continue}
+    if(r.startsWith("sch")){o+="sch";i+=3;continue}
+    if(r.startsWith("gl")){const c=n(2);if(c==="i"){o+="lj";i+=3;if(!V.includes(w[i]||" "))o+="i";continue}if(c&&"aeou".includes(c)){o+="gl";i+=2;continue}o+="lj";i+=2;continue}
+    if(r.startsWith("gn")){o+="nj";i+=2;continue}
+    if(r.startsWith("gh")){o+="g";i+=2;continue}
+    if(w[i]==="g"&&n(1)==="i"&&V.includes(n(2)||" ")){o+="dj";i+=2;continue}
+    if(w[i]==="g"&&"eiéè".includes(n(1)||" ")){o+="dj";i+=1;continue}
+    if(r.startsWith("ch")){o+="k";i+=2;continue}
+    if(r.startsWith("qu")){o+="kw";i+=2;continue}
+    if(w[i]==="c"){o+="eiéè".includes(n(1)||" ")?"z":"k";i++;continue}
+    if(w[i]==="s"){o+=(r.startsWith("stg")||"cmnptbdgv".includes(n(1)||" "))?"sch":"s";i++;continue}
+    if(r.startsWith("uei")){o+="uäi";i+=3;continue}
+    if(r.startsWith("eu")){o+="äu";i+=2;continue}
+    if(r.startsWith("ei")){o+="äi";i+=2;continue}
+    if(r.startsWith("ie")){o+="iä";i+=2;continue}
+    if(r.startsWith("uo")){o+="uë";i+=2;continue}
+    const m={v:"w",h:"",è:"ä",é:"e",y:"i"};
+    o+=(w[i] in m)?m[w[i]]:w[i];i++;
+  }
+  return o.replace(/[!?.(),]/g,"").replace(/\s+/g," ").trim();
+}
+
+/* ================= Grammatik-Daten ================= */
+const PRON=["jeu","ti","el / ella","nus","vus","els / ellas"];
+const CONJ={
+ esser:["sun","eis","ei","essan","essas","ein"],
+ haver:["hai","has","ha","vein","veis","han"],
+ ir:["mon","vas","va","mein","meis","van"],
+ vegnir:["vegn","vegns","vegn","vegnin","vegnis","vegnan"],
+ far:["fetsch","fas","fa","fagein","fageis","fan"],
+ star:["stun","stas","stat","stein","steis","stattan"],
+ purtar:["portel","portas","porta","purtein","purteis","portan"],
+ cantar:["cantel","cantas","canta","cantein","canteis","cantan"],
+ mirar:["mirel","miras","mira","mirein","mireis","miran"],
+ vender:["vendel","vendas","venda","vendein","vendeis","vendan"],
+ partir:["partel","partas","parta","partin","partis","partan"],
+ capir:["capeschel","capeschas","capescha","capin","capis","capeschan"],
+ finir:["fineschel","fineschas","finescha","finin","finis","fineschan"]
+};
+const ALT={"vein":["havein"],"veis":["haveis"],"mon":["mondel"],"fetsch":["fetschel"],"vegn|0":["vegnel"],"vendein":["vendin"],"vendeis":["vendis"]};
+const NOUNS=[["tgaun","m"],["casa","f"],["egl","m"],["aua","f"],["amitg","m"],["amitga","f"],["uors","m"],["ureglia","f"],["iev","m"],["onda","f"],["paun","m"],["flur","f"],["cudisch","m"],["scola","f"],["sulegl","m"],["muntogna","f"],["affon","m"],["aug","m"],["uaul","m"],["aura","f"],["esch","m"],["uffeci","m"],["universitad","f"],["spital","m"],["auto","m"],["uolp","f"]];
+const ADJ={grond:["grond","gronda","gronds","grondas"],pign:["pign","pintga","pigns","pintgas"],bien:["bien","buna","buns","bunas"],bi:["bi","biala","bials","bialas"],niev:["niev","nova","novs","novas"],vegl:["vegl","veglia","vegls","veglias"]};
+const ADJDE={grond:"gross",pign:"klein",bien:"gut",bi:"schön",niev:"neu",vegl:"alt"};
+const PART=[["cantar","cantau","gesungen"],["mirar","mirau","geschaut"],["saltar","saltau","getanzt"],["magliar","magliau","gegessen"],["giugar","giugau","gespielt"],["vender","vendiu","verkauft"],["partir","partiu","abgereist"],["durmir","durmiu","geschlafen"],["pagar","pagau","bezahlt"],["engraziar","engraziau","gedankt"]];
+
+const GRAM=[
+ {t:"Artikel: il, igl, la, l'",h:`<p>Männlich <b>il</b>, vor Vokal <b>igl</b>. Weiblich <b>la</b>, vor Vokal <b>l'</b>. Mehrzahl <b>ils</b> / <b>las</b>. Unbestimmt: <b>in</b> (m), <b>ina</b> (f).</p>
+ <table class="stack"><thead><tr><th></th><th>männlich</th><th>weiblich</th></tr></thead><tbody>
+ <tr><td>Einzahl</td><td class="rm">il tgaun · igl egl</td><td class="rm">la casa · l'aua</td></tr>
+ <tr><td>Mehrzahl</td><td class="rm">ils tgauns</td><td class="rm">las casas</td></tr>
+ <tr><td>unbestimmt</td><td class="rm">in tgaun</td><td class="rm">ina casa</td></tr></tbody></table>
+ <p>Faustregel: Wörter auf <b>-a</b> sind fast immer weiblich. Die Mehrzahl bildet man meist mit <b>-s</b>. Ausnahmen gibt es, z. B. igl iev → ils ovs (Ei), igl um → ils umens (Mann).</p>
+ <p>Verschmelzungen: <b>en + il = el</b>, <b>en + la = ella</b>, <b>da + il = dil</b>, <b>sin + il = sil</b>, <b>tier + il = tiel</b>, <b>a + las = allas</b> (allas otg = um acht).</p>`,drill:"art"},
+ {t:"Pronomen & «esser» / «haver»",h:`<p>Die Personalpronomen sind <b>jeu, ti, el/ella, nus, vus, els/ellas</b>. Die höfliche Anrede ist <b>Vus</b>.</p>
+ <table><thead><tr><th></th><th>esser (sein)</th><th>haver (haben)</th></tr></thead><tbody>${PRON.map((p,i)=>`<tr><td>${p}</td><td class="rm">${CONJ.esser[i]}</td><td class="rm">${CONJ.haver[i]}</td></tr>`).join("")}</tbody></table>
+ <div class="ex">Jeu sun da Cuira. Ti has in gat.<i>Ich bin aus Chur. Du hast eine Katze.</i></div>
+ <p>Objektpronomen: <b>mei</b> (mich), <b>tei</b> (dich), <b>el / ella</b>; indirekt <b>a mi, a ti, ad el, ad ella</b>. Nach Präpositionen: <b>cun tei</b> (mit dir).</p>
+ <p>Besitz: <b>miu / mia</b> (mein/e), <b>tiu / tia</b> (dein/e), <b>siu / sia</b> (sein/e), <b>nies / nossa</b> (unser/e), <b>vies / vossa</b> (euer/e), <b>lur</b> (ihr/e).</p>
+ <p>«Es» in Sätzen über das Wetter heisst <b>ei</b>: Ei neiva. Ei fa freid. «Es gibt» heisst <b>ei dat</b>: Cheu dat ei bia neiv.</p>`,drill:"essav"},
+ {t:"Regelmässige Verben: -ar, -er, -ir",h:`<p>Die Endungen kommen an den Stamm:</p>
+ <table><thead><tr><th></th><th>cantar</th><th>vender</th><th>partir</th></tr></thead><tbody>${PRON.map((p,i)=>`<tr><td>${p}</td><td class="rm">${CONJ.cantar[i]}</td><td class="rm">${CONJ.vender[i]}</td><td class="rm">${CONJ.partir[i]}</td></tr>`).join("")}</tbody></table>
+ <p>Die Endungen in der Übersicht: <b>-el, -as, -a, -ein, -eis, -an</b>. Bei -ir heisst es für «nus/vus» <b>-in, -is</b>.</p>
+ <p>Achtung, bei manchen Verben ändert sich der Stammvokal: <b>purtar</b> (tragen) → jeu <b>portel</b>, aber nus <b>purtein</b>.</p>
+ <p>Verben auf <b>-esch-</b> wie <b>capir</b> (verstehen): jeu capeschel, ti capeschas, el capescha, nus capin, vus capis, els capeschan.</p>`,drill:"reg"},
+ {t:"Unregelmässige Verben: ir, vegnir, far, star",h:`<table class="scroll"><thead><tr><th></th><th>ir</th><th>vegnir</th><th>far</th><th>star</th></tr></thead><tbody>${PRON.map((p,i)=>`<tr><td>${p}</td><td class="rm">${CONJ.ir[i]}</td><td class="rm">${CONJ.vegnir[i]}</td><td class="rm">${CONJ.far[i]}</td><td class="rm">${CONJ.star[i]}</td></tr>`).join("")}</tbody></table>
+ <p>Gesprochen hört man oft auch <b>jeu mondel, jeu vegnel, jeu fetschel</b>. «star» heisst auch <b>wohnen</b>: Jeu stun a Cuira.</p>
+ <div class="ex">Nus mein a casa. Ei fa freid.<i>Wir gehen nach Hause. Es ist kalt.</i></div>`,drill:"irr"},
+ {t:"Verneinung mit «buc»",h:`<p><b>buc</b> (auch <b>buca</b>) steht <b>nach</b> dem konjugierten Verb:</p>
+ <div class="ex">Jeu capeschel buc.<i>Ich verstehe nicht.</i></div>
+ <div class="ex">Jeu sun buc d'accord.<i>Ich bin nicht einverstanden.</i></div>
+ <p>Im Perfekt steht es zwischen Hilfsverb und Partizip: <b>Jeu hai buc cantau.</b></p>
+ <p>Beim verneinten Befehl steht es vorne: <b>Buca mira!</b> (Schau nicht!)</p>`,drill:"neg"},
+ {t:"Adjektive & das Sursilvan-s",h:`<p>Adjektive richten sich nach Geschlecht und Zahl: <b>bien, buna, buns, bunas</b>.</p>
+ <p>Besonderheit des Sursilvan: Steht ein <b>männliches</b> Adjektiv (oder Partizip) <b>nach dem Verb</b> («ist», «bleibt»), bekommt es auch in der Einzahl ein <b>-s</b>:</p>
+ <div class="ex">in grond tgaun → Il tgaun ei gronds.<i>ein grosser Hund → Der Hund ist gross.</i></div>
+ <div class="ex">Il spurtegl resta serraus.<i>Der Schalter bleibt geschlossen. (aus dem Amtsblatt Surselva)</i></div>
+ <p>Bei «es / das» (ohne bestimmtes Geschlecht) gibt es kein -s: <b>Igl ei bi. Quei ei bien.</b></p>
+ <table class="scroll"><thead><tr><th></th><th>m</th><th>f</th><th>m Pl. / nach «ei»</th><th>f Pl.</th></tr></thead><tbody>${Object.keys(ADJ).map(k=>`<tr><td>${ADJDE[k]}</td>${ADJ[k].map(f=>`<td class="rm">${f}</td>`).join("")}</tr>`).join("")}</tbody></table>`,drill:"adj"},
+ {t:"Perfekt: hai cantau, ei ida",h:`<p>Das Perfekt bildet man mit <b>haver</b> oder <b>esser</b> und dem Partizip.</p>
+ <p>Partizip bei <b>-ar</b>: -au (cantau). Bei <b>-er / -ir</b>: -iu (vendiu, partiu). Unregelmässig: far → <b>fatg</b>, dir → <b>detg</b>, veser → <b>viu</b>.</p>
+ <div class="ex">Jeu hai cantau. Ella ha detg.<i>Ich habe gesungen. Sie hat gesagt.</i></div>
+ <p>Mit <b>esser</b> (bei Bewegungsverben wie ir, vegnir) richtet sich das Partizip nach dem Subjekt: <b>El ei jus</b> (er ist gegangen), <b>Ella ei ida</b> (sie ist gegangen).</p>`,drill:"perf"},
+ {t:"Befehlsform & Zukunft",h:`<p>Befehl: <b>Mira!</b> (schau!), <b>Mirei!</b> (schaut!), <b>Lein mirar!</b> (lasst uns schauen!). Verneint: <b>Buca mira!</b></p>
+ <p>Zukunft mit <b>vegnir a/ad</b> + Grundform: <b>Jeu vegn ad haver</b> (ich werde haben).</p>
+ <div class="ex">Fai schi bien! · Fagei schi bien!<i>Bitte (zu dir) · Bitte (zu euch / Ihnen) – wörtlich «mach so gut»</i></div>`,drill:null}
+];
+
+const RULES=[
+ ["tg","tj (weich, wie in «tja»)","tgaun","Hund"],["tsch","tsch","tschiel","Himmel"],
+ ["c vor e/i","z (ts)","december","Dezember"],["c vor a/o/u","k","canzun","Lied"],["ch (vor e/i)","k","zucher","Zucker"],
+ ["gl am Wortende / vor i","lj (wie it. «figlio»), i stumm","egl · feglia","Auge · Tochter"],["gl vor a/e/o/u","gl","Glaruna","Glarus"],
+ ["gn","nj","bogn","Bad"],["g vor e/i","dj (weich)","gievgia","Donnerstag"],
+ ["s vor c/m/n/p/t","sch","scola","Schule"],["s vor b/d/g/v","weiches sch (wie in «Garage»)","sbagl","Fehler"],["sch","sch, manchmal weich","cudisch · pischada","Buch · Butter"],
+ ["qu","kw","quater","vier"],["v","w","vacca","Kuh"],["h","stumm","haver","haben"],["z","z (ts)","zucher","Zucker"],
+ ["au · ai","au · ai","paun","Brot"],["ei","äi (je nach Region auch oi/ai)","quei","dies"],["eu","äu","jeu","ich"],["ie","iä","bien","gut"],["uo","uë","buob","Junge"],
+ ["è · é","offenes ä · geschlossenes e","pèr · pér","Paar · Birne"],["r","gerollt (Zungen- oder Zäpfchen-r)","raps","Geld"]
+];
+
+/* ================= Zustand ================= */
+const KEY="romontsch-v1";
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>ymd(new Date());
+const dayNum=s=>Math.round(new Date(s+"T12:00:00").getTime()/864e5);
+let S;
+const fresh=()=>({xp:0,days:{},streak:0,last:"",units:{},srs:{},games:{},reset:0});
+function migrate(s){s.games=s.games||{};s.units=s.units||{};for(const k of Object.keys(s.units)){if(!k.includes("-")){s.units[k+"-0"]=s.units[k];delete s.units[k]}}return s}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}schedulePush()}
+function load(d){let v=null;try{v=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}return migrate(v||d?.S||fresh())}
+
+const ALLW=UNITS.flatMap(u=>u.w.map(([rm,de])=>({rm,de,u:u.id})));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuf(a).slice(0,n);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’`]/g,"'").replace(/[!?.,;:«»"()]/g,"").replace(/\s+/g," ").trim();
+const stripArt=s=>s.replace(/^(?:(?:igl|ils|il|las|la|ina|in) |l')/,"");
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2000)}
+
+function addXP(n){
+  S.xp+=n;const t=today();S.days[t]=(S.days[t]||0)+n;
+  if(S.last!==t){S.streak=(S.last&&dayNum(t)-dayNum(S.last)===1)?S.streak+1:1;S.last=t}
+  save();head();
+}
+function head(){
+  $("xp").textContent=S.xp;
+  const t=today();let st=S.streak;if(S.last&&dayNum(t)-dayNum(S.last)>1)st=0;
+  $("streak").textContent=st;
+  const g=S.days[t]||0;$("goaltxt").textContent=`Tagesziel: ${Math.min(g,50)} / 50 XP`+(g>=50?" – geschafft!":"");
+  $("ringv").setAttribute("stroke-dashoffset",170-170*Math.min(g/50,1));
+  const lv=Math.floor(Math.sqrt(S.xp/40))+1,next=40*lv*lv;
+  $("lvl").textContent=`Level ${lv} · noch ${next-S.xp} XP bis Level ${lv+1}`;
+}
+
+/* ================= Sync über alle Geräte (Supabase) ================= */
+const SB_URL="https://jtxrwzwgtbxdgisozvqv.supabase.co",SB_KEY="sb_publishable_On-mn7L0U4c2V1QnZwWzKw_khWFTc5s";
+let sb=null,UID=null,EMAIL="",REF=null,synced=false,pushT=null,pushing=false,again=false;
+function setSync(t){$("sync").textContent=t}
+function mergeState(a,b){
+  if((a.reset||0)!==(b.reset||0)){return (a.reset||0)>(b.reset||0)?a:b}
+  const m=fresh();m.reset=a.reset||0;m.xp=Math.max(a.xp||0,b.xp||0);
+  for(const k of new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})]))m.days[k]=Math.max(a.days?.[k]||0,b.days?.[k]||0);
+  const la=a.last?dayNum(a.last):0,lb=b.last?dayNum(b.last):0;
+  if(la>lb){m.last=a.last;m.streak=a.streak}else if(lb>la){m.last=b.last;m.streak=b.streak}else{m.last=a.last||b.last;m.streak=Math.max(a.streak||0,b.streak||0)}
+  for(const k of new Set([...Object.keys(a.units||{}),...Object.keys(b.units||{})]))m.units[k]={stars:Math.max(a.units?.[k]?.stars||0,b.units?.[k]?.stars||0)};
+  for(const k of new Set([...Object.keys(a.srs||{}),...Object.keys(b.srs||{})])){const x=a.srs?.[k],y=b.srs?.[k];m.srs[k]=!x?y:!y?x:((x.t||0)>=(y.t||0)?x:y)}
+  const ga=a.games||{},gb=b.games||{};
+  m.games={mem:[ga.mem,gb.mem].filter(Boolean).length?Math.min(...[ga.mem,gb.mem].filter(Boolean)):undefined,blitz:Math.max(ga.blitz||0,gb.blitz||0)||undefined};
+  m.rev=a.rev;return m;
+}
+async function pull(){
+  if(!REF)return;
+  try{const snap=await REF.get();
+    if(snap.exists){let r=snap.data;if(r){S=migrate(mergeState(S,migrate(r)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}synced=true;head();rerender();schedulePush();}}
+    else{synced=true;schedulePush()}
+    if(synced)setSync("Sync an");
+  }catch(e){setSync("Sync: offline")}
+}
+function schedulePush(){if(!REF||!synced)return;clearTimeout(pushT);pushT=setTimeout(push,1500)}
+async function push(){
+  if(!REF)return;
+  if(pushing){again=true;return}pushing=true;
+  try{await REF.set(S);setSync("Sync an")}catch(e){setSync("Sync: offline")}
+  pushing=false;if(again){again=false;push()}
+}
+function mkRef(id){return{
+  get:async()=>{const {data,error}=await sb.from("progress").select("data").eq("user_id",id).maybeSingle();if(error)throw error;return data?{exists:true,data:data.data}:{exists:false}},
+  set:async(st)=>{const {error}=await sb.from("progress").upsert({user_id:id,data:st,updated_at:new Date().toISOString()});if(error)throw error}
+}}
+async function onSession(ses){
+  const id=ses?.user?.id||null;EMAIL=ses?.user?.email||"";
+  if(id===UID)return;UID=id;
+  if(!id){REF=null;synced=false;setSync("Anmelden");return}
+  REF=mkRef(id);setSync("Sync …");await pull();
+}
+async function initSync(){
+  $("sync").onclick=acct;
+  if(!window.supabase?.createClient){setSync("Nur dieses Gerät");return}
+  try{
+    sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>onSession(ses),0)});
+    const {data}=await sb.auth.getSession();await onSession(data.session);
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&REF)pull()});
+    addEventListener("online",()=>{if(REF)pull()});
+  }catch(e){setSync("Nur dieses Gerät")}
+}
+function acct(){
+  const box=$("dlgin");$("dlg").classList.add("on");
+  if(!sb){box.innerHTML=`<div class="gtitle">Offline</div><p class="hint">Die Anmeldung braucht eine Internetverbindung. Dein Fortschritt wird so lange auf diesem Gerät gespeichert.</p><div style="text-align:right"><button class="btn" id="ax">OK</button></div>`;$("ax").onclick=()=>$("dlg").classList.remove("on");box.onclick=null;return}
+  if(UID){box.innerHTML=`<div class="gtitle">Angemeldet</div><p class="hint">${esc(EMAIL)}<br>Dein Fortschritt wird auf allen Geräten abgeglichen, auf denen du so angemeldet bist.</p><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" id="aout">Abmelden</button><button class="btn" id="ax">Schliessen</button></div>`;
+    box.onclick=null;$("ax").onclick=()=>$("dlg").classList.remove("on");
+    $("aout").onclick=async()=>{await sb.auth.signOut();$("dlg").classList.remove("on");toast("Abgemeldet – der Fortschritt bleibt auf diesem Gerät.")};return}
+  box.onclick=null;
+  box.innerHTML=`<form class="acct" id="af"><div class="gtitle">Konto</div><p class="hint">Mit einem Konto wird dein Fortschritt auf Handy, Tablet und Computer gleich. Ohne Konto bleibt er auf diesem Gerät.</p>
+  <label for="aem">E-Mail</label><input id="aem" type="email" autocomplete="email" required>
+  <label for="apw">Passwort (mind. 6 Zeichen)</label><input id="apw" type="password" autocomplete="current-password" minlength="6" required>
+  <p class="err" id="aerr"></p>
+  <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" type="button" id="ax">Abbrechen</button><button class="btn ghost" type="button" id="aup">Konto erstellen</button><button class="btn" type="submit">Anmelden</button></div></form>`;
+  const err=t=>$("aerr").textContent=t;
+  $("ax").onclick=()=>$("dlg").classList.remove("on");
+  const tr=m=>/Invalid login/i.test(m)?"E-Mail oder Passwort stimmt nicht.":/not confirmed/i.test(m)?"Bitte zuerst den Link in der Bestätigungs-Mail antippen.":/already registered/i.test(m)?"Diese E-Mail hat schon ein Konto – bitte anmelden.":/rate limit/i.test(m)?"Zu viele Versuche – bitte später nochmals.":m;
+  $("af").onsubmit=async e=>{e.preventDefault();err("…");
+    const {error}=await sb.auth.signInWithPassword({email:$("aem").value.trim(),password:$("apw").value});
+    if(error)return err(tr(error.message));$("dlg").classList.remove("on");toast("Angemeldet – Fortschritt wird abgeglichen")};
+  $("aup").onclick=async()=>{if(!$("af").reportValidity())return;err("…");
+    const {data,error}=await sb.auth.signUp({email:$("aem").value.trim(),password:$("apw").value,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(error)return err(tr(error.message));
+    if(data.session){$("dlg").classList.remove("on");toast("Konto erstellt – Sync an");return}
+    err("");$("dlgin").querySelector(".hint").textContent="Fast fertig: Wir haben dir eine Bestätigungs-Mail geschickt. Tippe auf den Link darin und melde dich danach hier mit E-Mail und Passwort an."};
+}
+
+/* ================= Aufnahme (Mikrofon) ================= */
+let micOff=false;
+const micBtn=()=>micOff?"":`<button class="mic" data-mic aria-label="Aufnehmen und anhören"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Nachsprechen &amp; anhören</span></button>`;
+async function record(btn){
+  if(btn.classList.contains("rec"))return;
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){micOff=true;document.querySelectorAll("[data-mic]").forEach(b=>b.hidden=true);toast("Mikrofon nicht verfügbar oder nicht erlaubt.");return}
+  const chunks=[];let mr;
+  try{mr=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());toast("Aufnahme wird von diesem Browser nicht unterstützt.");return}
+  const lab=btn.querySelector("span");btn.classList.add("rec");lab.textContent="Aufnahme läuft … (3 s)";
+  mr.ondataavailable=e=>chunks.push(e.data);
+  mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());btn.classList.remove("rec");lab.textContent="Nochmal aufnehmen";
+    const url=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||"audio/webm"}));const a=new Audio(url);a.play().catch(()=>{})};
+  mr.start();setTimeout(()=>{if(mr.state!=="inactive")mr.stop()},3000);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mic]");if(b)record(b)});
+/* ================= Echte Aufnahmen (Pledari Grond) ================= */
+let AUD=null,AUDP=null,curA=null;
+const SPK='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+function audId(k){return AUD&&AUD.keys[k]}
+function sayBtn(k,big){return audId(k)?`<button class="say${big?" big":""}" data-say="${esc(k)}" aria-label="Aussprache anhören">${SPK}</button>`:""}
+function play(k){const id=audId(k);if(!id)return;try{if(curA)curA.pause();curA=new Audio("data:audio/mpeg;base64,"+AUD.a[id]);curA.play().catch(()=>{})}catch(e){}}
+function loadAud(){if(!AUDP)AUDP=fetch("audio.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{AUD=j;rerender()}).catch(()=>{AUDP=null});return AUDP}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.preventDefault();e.stopPropagation();play(b.dataset.say)}},true);
+function mkListen(w,pool){const p=pool.filter(x=>x.rm!==w.rm);const opts=shuf([w,...pick(p,3)]);return{type:"mc",listen:w.rm,q:"",hint:"Hör zu: Welches Wort ist das?",opts:opts.map(o=>({t:o.rm})),ans:opts.indexOf(w),sol:w.rm+" – "+w.de}}
+
+/* ================= Navigation ================= */
+const TABS=[["home","Lernen",'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],["cards","Karten",'<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>'],["gram","Grammatik",'<path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 9h7M8 13h5"/>'],["sound","Hören",'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>'],["games","Spiele",'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M16 12h.01M18 14h.01"/>'],["stats","Fortschritt",'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>']];
+$("tabs").innerHTML=TABS.map(([k,l,ic])=>`<button data-tab="${k}" id="tab-${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${l}</button>`).join("");
+let CUR="home";
+const RENDER={home:renderPath,cards:renderCards,gram:renderGram,sound:renderSound,games:renderGames,stats:renderStats};
+function show(k){
+  if(!TABS.some(t=>t[0]===k))k="home";CUR=k;
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+k));
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));
+  RENDER[k]();scrollTo(0,0);
+}
+function rerender(){if(!L&&RENDER[CUR]&&!(CUR==="cards"&&FC))RENDER[CUR]()}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){history.replaceState(null,"","#"+b.dataset.tab);show(b.dataset.tab)}});
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+
+/* ================= Lernpfad ================= */
+function renderPath(){
+  const nextI=LESSONS.findIndex(l=>!S.units[l.id]);
+  $("pathlead").textContent=`${LESSONS.length} kurze Lektionen mit insgesamt ${ALLW.length} Wörtern und Wendungen. Jede Lektion: kennenlernen, laut nachsprechen, üben, bis es sitzt.`;
+  let html="",last=null,j=0;
+  LESSONS.forEach((l,i)=>{
+    if(l.u!==last){if(last)html+="</div>";html+=`<div class="ugroup"><b>${esc(l.u.rm)}</b>${esc(l.u.de)}</div><div class="path">`;last=l.u;j=0}
+    const st=S.units[l.id]?.stars||0;j++;
+    html+=`<div class="node ${st?"done":""} ${i===nextI?"next":""}"><button class="bub" data-lesson="${i}" aria-label="Lektion ${i+1}: ${esc(l.u.de)}">${i+1}</button><div class="ntx"><b>${esc(l.u.rm)}${l.n>1?" "+(l.k+1):""}</b><span>${esc(l.w.slice(0,3).map(x=>x[0]).join(", "))} …</span><div class="stars" aria-label="${st} von 3 Sternen">${"★".repeat(st)}${"☆".repeat(3-st)}</div></div></div>`;
+  });
+  $("path").innerHTML=html+"</div>";
+  if(nextI>3){const el=$("path").querySelector(`[data-lesson="${nextI}"]`);if(el&&CUR==="home"&&!renderPath.did){renderPath.did=1;setTimeout(()=>el.scrollIntoView({block:"center"}),60)}}
+}
+$("path").addEventListener("click",e=>{const b=e.target.closest("[data-lesson]");if(b)startLesson(+b.dataset.lesson)});
+
+/* ================= Übungs-Engine ================= */
+let L=null;
+function mkMC(w,pool,dir){
+  const others=pick(pool.filter(x=>x.rm!==w.rm&&x.de!==w.de),3);
+  const opts=shuf([w,...others]);
+  return dir?{type:"mc",q:w.de,hint:"Wie heisst das auf Sursilvan?",opts:opts.map(o=>({t:o.rm,s:pron(o.rm)})),ans:opts.indexOf(w),sol:w.rm}
+            :{type:"mc",q:w.rm,pr:pron(w.rm),hint:"Was bedeutet das?",opts:opts.map(o=>({t:o.de})),ans:opts.indexOf(w),sol:w.de};
+}
+function mkType(w){return{type:"type",q:w.de,hint:"Schreib es auf Sursilvan",sol:w.rm,alts:w.rm.split(" / ").map(x=>x.replace(/\s*\(.*\)$/,""))}}
+function mkMatch(ws){return{type:"match",pairs:pick(ws,5)}}
+function mkBuild(s,pool){const toks=s[0].split(" ");const ext=pick([...new Set(pool.flatMap(x=>x[0].split(" ")))].filter(t=>!toks.includes(t)),Math.min(3,Math.max(2,6-toks.length)));return{type:"build",q:s[1],hint:"Bilde den Satz auf Sursilvan",sol:s[0],tiles:shuf([...toks,...ext])}}
+function mkSound(w){
+  const c=pron(w.rm);const swaps=[[/tj/,"g"],[/tj/,"tsch"],[/lj/,"gl"],[/nj/,"gn"],[/dj/,"g"],[/z/,"k"],[/äi/,"ai"],[/iä/,"ie"],[/uë/,"o"],[/äu/,"oi"],[/w/,"f"],[/sch(?=[kmnpt])/,"s"],[/kw/,"ku"],[/k/,"tsch"]];
+  const d=[...new Set(swaps.filter(([r])=>r.test(c)).map(([r,t])=>c.replace(r,t)))].filter(x=>x!==c);
+  if(d.length<2)return null;
+  const opts=shuf([c,...pick(d,2)]);
+  return{type:"mc",q:w.rm,hint:`Wie spricht man das aus? (${w.de})`,opts:opts.map(t=>({t})),ans:opts.indexOf(c),sol:c,sound:1};
+}
+function startLesson(li){
+  const l=LESSONS[li],ws=l.w.map(([rm,de])=>({rm,de}));
+  const items=[];
+  ws.forEach(w=>items.push({type:"learn",w}));
+  if(l.u.note&&l.k===0)items.push({type:"info",t:l.u.note});
+  const ex=[];
+  shuf(ws).forEach((w,i)=>{const r=i%4;ex.push(r===0?mkMC(w,ALLW,0):r===1?mkMC(w,ALLW,1):r===2?mkType(w):(audId(w.rm)&&Math.random()<.6?mkListen(w,ALLW.filter(x=>audId(x.rm))):(mkSound(w)||mkMC(w,ALLW,0))))});
+  if(ws.length>=4)ex.push(mkMatch(ws));
+  const prev=LESSONS.slice(Math.max(0,li-6),li).flatMap(x=>x.w.map(([rm,de])=>({rm,de})));
+  pick(prev,2).forEach(w=>ex.push(mkMC(w,ALLW,1)));
+  l.s.forEach(s=>ex.push(mkBuild(s,UNITS.flatMap(x=>x.s))));
+  items.push(...shuf(ex).slice(0,15));
+  run({items,onDone:(acc)=>{const st=acc>=.9?3:acc>=.7?2:1;const p=S.units[l.id]?.stars||0;S.units[l.id]={stars:Math.max(st,p)};const now=Date.now();l.w.forEach(([rm])=>{if(!S.srs[rm])S.srs[rm]={b:1,due:today(),t:now}});save();return st}});
+}
+function run(cfg){L={...cfg,i:0,ok:0,tot:0,combo:0,xp:0,retry:new Set(),state:null};$("ov").classList.add("on");document.body.style.overflow="hidden";step()}
+function closeOv(){$("ov").classList.remove("on");document.body.style.overflow="";L=null;show((location.hash.slice(1))||"home")}
+$("ovx").onclick=()=>{if(L&&!L.raw&&L.i>0&&L.i<L.items.length){dialog("Übung abbrechen?","Dein Fortschritt in dieser Übung geht verloren.",[["Weiterüben",""],["Abbrechen","x"]],v=>{if(v==="x")closeOv()})}else closeOv()};
+
+function setFoot(kind,html,btn){const f=$("ovfoot");f.className="ovfoot"+(kind?" "+kind:"");$("fb").innerHTML=html||"";$("ovbtn").textContent=btn;$("ovbtn").disabled=false}
+function step(){
+  const it=L.items[L.i];$("ovbar").style.width=(L.i/L.items.length*100)+"%";
+  $("combo").textContent=L.combo>=3?L.combo+"×":"";
+  if(!it)return finish();
+  L.state={};const b=$("ovbody");
+  if(it.type==="learn"){b.innerHTML=`<p class="hint">Neues Wort</p><div class="learn"><div class="big">${esc(it.w.rm)}</div>${sayBtn(it.w.rm,1)}<div class="pr">[ ${esc(pron(it.w.rm))} ]</div><div class="de">${esc(it.w.de)}</div><p class="note">${audId(it.w.rm)?"Hör gut zu und sprich es zwei-, dreimal nach.":"Sprich es zwei-, dreimal laut nach."}</p>${micBtn()}</div>`;setFoot("","","Weiter");L.state.auto=1;play(it.w.rm);return}
+  if(it.type==="info"){b.innerHTML=`<p class="hint">Gut zu wissen</p><div class="card" style="font-weight:700;font-size:18px">${esc(it.t)}</div>`;setFoot("","","Weiter");L.state.auto=1;return}
+  if(it.type==="read"){b.innerHTML=`<p class="hint">${esc(it.src)}</p><div class="q">${esc(it.title)}</div>${it.lines.map(([r,d])=>`<div class="read"><p>${esc(r)}</p><div class="pr">[ ${esc(pron(r))} ]</div><div class="tr">${esc(d)}</div></div>`).join("")}${micBtn()}`;setFoot("","Lies laut mit – dann kommt eine Frage.","Weiter");L.state.auto=1;return}
+  if(it.type==="mc"){
+    b.innerHTML=`<p class="hint">${esc(it.hint)}</p>${it.listen?`<div class="q">${sayBtn(it.listen,1)}</div>`:`<div class="q">${esc(it.q)}${audId(it.q)?" "+sayBtn(it.q):""}</div>`}${it.pr?`<p class="pr">[ ${esc(it.pr)} ]</p>`:""}<div class="opts">${it.opts.map((o,i)=>`<button class="opt" data-o="${i}">${esc(it.sound?"[ "+o.t+" ]":o.t)}${o.s?`<small>[ ${esc(o.s)} ]</small>`:""}</button>`).join("")}</div>`;
+    b.querySelector(".opts").onclick=e=>{const o=e.target.closest("[data-o]");if(!o||L.state.checked)return;b.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state.sel=+o.dataset.o;$("ovbtn").disabled=false};
+    setFoot("","","Prüfen");$("ovbtn").disabled=true;if(it.listen)play(it.listen);return}
+  if(it.type==="type"){
+    b.innerHTML=`<p class="hint">${esc(it.hint)}</p><div class="q">${esc(it.q)}</div><input class="inp" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Deine Antwort"><div class="accents">${["è","é","'"].map(c=>`<button data-c="${c}">${c}</button>`).join("")}</div><p class="hint" style="margin-top:10px">Akzente und Grossschreibung sind egal.</p>`;
+    const inp=$("tin");setTimeout(()=>inp.focus(),50);
+    inp.oninput=()=>{$("ovbtn").disabled=!inp.value.trim()};inp.onkeydown=e=>{if(e.key==="Enter"&&inp.value.trim())$("ovbtn").click()};
+    b.querySelector(".accents").onclick=e=>{const c=e.target.closest("[data-c]");if(c){inp.value+=c.dataset.c;inp.focus();$("ovbtn").disabled=false}};
+    setFoot("","","Prüfen");$("ovbtn").disabled=true;return}
+  if(it.type==="match"){
+    const L1=shuf(it.pairs),R=shuf(it.pairs);L.state={left:null,right:null,left_n:it.pairs.length,miss:0};
+    b.innerHTML=`<p class="hint">Finde die Paare</p><div class="pairs"><div class="opts">${L1.map(p=>`<button class="opt" data-l="${esc(p.rm)}">${esc(p.rm)}</button>`).join("")}</div><div class="opts">${R.map(p=>`<button class="opt" data-r="${esc(p.rm)}">${esc(p.de)}</button>`).join("")}</div></div>`;
+    b.querySelector(".pairs").onclick=e=>{const o=e.target.closest(".opt");if(!o||o.classList.contains("gone")||L.state.done)return;const side=o.dataset.l!==undefined?"left":"right";b.querySelectorAll(`[data-${side==="left"?"l":"r"}]`).forEach(x=>x.classList.remove("sel"));o.classList.add("sel");L.state[side]=o;
+      if(L.state.left&&L.state.right){const a=L.state.left,c=L.state.right;if(a.dataset.l===c.dataset.r){a.classList.add("good");c.classList.add("good");setTimeout(()=>{a.classList.add("gone");c.classList.add("gone")},250);L.state.left_n--;if(!L.state.left_n){L.state.done=1;grade(L.state.miss<2,"")}}else{L.state.miss++;a.classList.add("wrong");c.classList.add("wrong");setTimeout(()=>{a.classList.remove("wrong","sel");c.classList.remove("wrong","sel")},450)}L.state.left=L.state.right=null}};
+    setFoot("","Tippe links ein Wort und rechts die Bedeutung an.","Überspringen");return}
+  if(it.type==="build"){
+    L.state.seq=[];
+    b.innerHTML=`<p class="hint">${esc(it.hint)}</p><div class="q">${esc(it.q)}</div><div class="tray" id="tray" aria-live="polite"></div><div class="bank" id="bank">${it.tiles.map((t,i)=>`<button class="tile" data-t="${i}">${esc(t)}</button>`).join("")}</div>`;
+    const draw=()=>{$("tray").innerHTML=L.state.seq.map((i,k)=>`<button class="tile" data-k="${k}">${esc(it.tiles[i])}</button>`).join("");b.querySelectorAll("#bank .tile").forEach(x=>x.classList.toggle("used",L.state.seq.includes(+x.dataset.t)));$("ovbtn").disabled=!L.state.seq.length};
+    $("bank").onclick=e=>{const t=e.target.closest("[data-t]");if(t&&!L.state.checked){L.state.seq.push(+t.dataset.t);draw()}};
+    $("tray").onclick=e=>{const t=e.target.closest("[data-k]");if(t&&!L.state.checked){L.state.seq.splice(+t.dataset.k,1);draw()}};
+    setFoot("","","Prüfen");$("ovbtn").disabled=true;return}
+}
+function grade(ok,sol,extra){
+  const it=L.items[L.i];L.state.checked=1;L.tot++;
+  if(ok){L.ok++;L.combo++;const g=10+(L.combo>=3?5:0);L.xp+=g;setFoot("ok",`<b>${["Fetg bien!","Bravo!","Super!","Bien fatg!"][Math.floor(Math.random()*4)]}</b>${extra?esc(extra):""}`,"Weiter")}
+  else{L.combo=0;if(!L.retry.has(it)){L.retry.add(it);L.items.push(it)}setFoot("bad",`<b>Noch nicht ganz</b>Richtig: ${esc(sol)}`,"Weiter")}
+  $("combo").textContent=L.combo>=3?L.combo+"×":"";
+}
+$("ovbtn").onclick=()=>{
+  if(!L)return;const it=L.items[L.i];
+  if(!it){closeOv();return}
+  if(L.state.checked||L.state.auto){L.i++;step();return}
+  if(it.type==="mc"){const ok=L.state.sel===it.ans;const os=$("ovbody").querySelectorAll(".opt");os[it.ans].classList.add("good");if(!ok)os[L.state.sel].classList.add("wrong");grade(ok,it.sound?"[ "+it.sol+" ]":it.sol);return}
+  if(it.type==="type"){const v=norm($("tin").value);const alts=it.alts.map(norm);let ok=alts.includes(v)||norm(it.sol)===v;let extra="";
+    if(!ok&&alts.map(stripArt).includes(stripArt(v))){ok=true;extra=` Achte auf den Artikel: ${it.sol}`}
+    $("tin").disabled=true;grade(ok,it.sol,ok&&norm(it.sol)!==v&&!extra?` (${it.sol})`:extra);return}
+  if(it.type==="match"){grade(false,"Alle Paare zuordnen");return}
+  if(it.type==="build"){const v=L.state.seq.map(i=>it.tiles[i]).join(it.letters?"":" ");grade(norm(v)===norm(it.sol),it.sol);return}
+};
+function finish(){
+  const acc=L.tot?L.ok/L.tot:1;const bonus=acc===1&&L.tot>0?20:0;const total=L.xp+bonus;
+  let st=null;if(L.onDone)st=L.onDone(acc);
+  addXP(total);
+  $("ovbar").style.width="100%";
+  $("ovbody").innerHTML=`<div class="done"><h3>${acc>=.9?"Fetg bien!":acc>=.7?"Bien fatg!":"Geschafft!"}</h3>${st?`<div class="bigstars">${"★".repeat(st)}${"☆".repeat(3-st)}</div>`:""}<div class="kpis"><div class="kpi"><b>${total}</b><span>XP</span></div><div class="kpi"><b>${Math.round(acc*100)}%</b><span>Treffer</span></div><div class="kpi"><b>${S.streak}</b><span>Tage Serie</span></div></div>${bonus?"<p class='hint'>+20 XP Bonus für eine fehlerfreie Runde</p>":""}</div>`;
+  setFoot("","","Fertig");L.state={};L.items.length=L.i;
+}
+
+/* ================= Karteikarten (Leitner) & Wörterbuch ================= */
+const IVL=[0,0,1,3,7,16];
+let FC=null;
+function dueList(){const t=dayNum(today());return Object.entries(S.srs).filter(([k,v])=>dayNum(v.due)<=t&&ALLW.some(w=>w.rm===k)).map(([k])=>k)}
+function renderCards(){
+  drawList();
+  if(FC&&FC.q.length){drawFC();return}
+  const due=dueList(),n=Object.keys(S.srs).length;
+  const cnt=[1,2,3,4,5].map(b=>Object.values(S.srs).filter(v=>v.b===b).length),mx=Math.max(1,...cnt);
+  $("cardsbox").innerHTML=n?`<div class="gtitle">${due.length?`${due.length} Karten fällig`:"Für heute alles wiederholt!"}</div>
+   <p class="hint">${n} Wörter im Kasten</p>
+   <div class="boxes">${cnt.map(c=>`<div style="height:${c/mx*100}%"><span>${c}</span></div>`).join("")}</div>
+   <div class="blabels"><span>Fach 1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn" id="fcgo" ${due.length?"":"disabled"}>Wiederholen</button><button class="btn ghost" id="fcextra">Extra-Runde (20 zufällige)</button><button class="btn ghost" id="fcrev" aria-pressed="${!!S.rev}">${S.rev?"Richtung: Deutsch → Sursilvan":"Richtung: Sursilvan → Deutsch"}</button></div>`
+   :`<div class="gtitle">Noch leer</div><p class="hint">Schliesse deine erste Lektion ab – die Wörter kommen dann automatisch in den Karteikasten.</p><button class="btn ghost" id="fcall">Trotzdem alle Wörter laden</button>`;
+  $("fcgo")&&($("fcgo").onclick=()=>{FC={q:shuf(due),flip:false};drawFC()});
+  $("fcextra")&&($("fcextra").onclick=()=>{FC={q:pick(Object.keys(S.srs).filter(k=>ALLW.some(w=>w.rm===k)),20),flip:false};drawFC()});
+  $("fcrev")&&($("fcrev").onclick=()=>{S.rev=!S.rev;save();renderCards()});
+  $("fcall")&&($("fcall").onclick=()=>{const now=Date.now();ALLW.forEach(w=>{if(!S.srs[w.rm])S.srs[w.rm]={b:1,due:today(),t:now}});save();renderCards()});
+}
+function drawFC(){
+  const k=FC.q[0];if(!k){FC=null;addXP(5);toast("Runde fertig! +5 XP");renderCards();return}
+  const w=ALLW.find(x=>x.rm===k);const front=S.rev?w.de:w.rm,back=S.rev?w.rm:w.de;
+  $("cardsbox").innerHTML=`<p class="hint">${FC.q.length} übrig</p>${sayBtn(w.rm)?`<div style="text-align:center;margin-bottom:8px">${sayBtn(w.rm,1)}</div>`:""}<div class="flash"><button class="fc" id="fcc" aria-label="Karte umdrehen"><div><div class="big">${esc(front)}</div>${!S.rev||FC.flip?`<div class="pr">[ ${esc(pron(w.rm))} ]</div>`:""}${FC.flip?`<div class="back">${esc(back)}</div>`:`<p class="hint" style="margin-top:14px">Tippen zum Umdrehen</p>`}</div></button></div>
+  ${FC.flip?`<div class="rate"><button class="btn ghost" data-r="0">Nochmal</button><button class="btn" data-r="1">Gewusst</button><button class="btn sun" data-r="2">Einfach</button></div>`:""}`;
+  $("fcc").onclick=()=>{FC.flip=!FC.flip;drawFC()};
+  $("cardsbox").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{
+    const r=+b.dataset.r,c=S.srs[k];
+    if(r===0){c.b=1;FC.q.push(k)}else{c.b=Math.min(5,c.b+r)}
+    const d=new Date();d.setDate(d.getDate()+(r===0?0:IVL[c.b]));c.due=ymd(d);c.t=Date.now();
+    FC.q.shift();FC.flip=false;if(r)addXP(2);else save();drawFC()});
+}
+function drawList(){
+  const q=norm($("wsearch").value||"");
+  const hits=(q?ALLW.filter(w=>norm(w.rm).includes(q)||norm(w.de).includes(q)):ALLW).slice(0,q?200:60);
+  $("wlist").innerHTML=hits.map(w=>`<div><b>${esc(w.rm)} ${sayBtn(w.rm)}</b><span>${esc(w.de)}<br><small>[ ${esc(pron(w.rm))} ]</small></span></div>`).join("")+(q?"":`<p class="hint">… und ${ALLW.length-hits.length} weitere. Tippe oben, um zu suchen.</p>`)+(q&&!hits.length?`<p class="hint">Nichts gefunden. Im Vocabulari sursilvan gibt es über 48 000 Einträge.</p>`:"");
+}
+$("wsearch").addEventListener("input",drawList);
+
+/* ================= Grammatik-Drills ================= */
+function drillItems(kind){
+  const it=[];
+  if(kind==="art"){shuf(NOUNS).slice(0,10).forEach(([n,g])=>{const vow=/^[aeiou]/.test(n);const a=g==="m"?(vow?"igl":"il"):(vow?"l'":"la");const opts=["il","igl","la","l'"];const de=(ALLW.find(w=>stripArt(w.rm)===n)||{de:""}).de;it.push({type:"mc",q:`___ ${n}`,hint:`Welcher Artikel?${de?" ("+de+")":""}`,opts:opts.map(t=>({t})),ans:opts.indexOf(a),sol:`${a}${a.endsWith("'")?"":" "}${n}`})})}
+  const conj=(verbs,n)=>{for(let k=0;k<n;k++){const v=verbs[k%verbs.length],p=Math.floor(Math.random()*6),f=CONJ[v][p];const alts=[f,...(ALT[f]||[]),...(ALT[f+"|"+p]||[])];
+    if(k%2){const wrong=pick([...new Set(CONJ[v].filter(x=>x!==f))],3);const opts=shuf([f,...wrong]);const pp=PRON[p].split(" / ");it.push({type:"mc",q:`${pp[Math.floor(Math.random()*pp.length)]} ___ (${v})`,hint:"Welche Form passt?",opts:opts.map(t=>({t})),ans:opts.indexOf(f),sol:f})}
+    else it.push({type:"type",q:`${PRON[p]} … (${v})`,hint:"Schreib die richtige Verbform",sol:f,alts})}};
+  if(kind==="essav")conj(["esser","haver"],10);
+  if(kind==="reg")conj(["cantar","mirar","vender","partir","capir","finir","purtar"],10);
+  if(kind==="irr")conj(["ir","vegnir","far","star"],10);
+  if(kind==="neg"){[["Jeu capeschel buc.","Ich verstehe nicht."],["Jeu sai buc.","Ich weiss nicht."],["Jeu sun buc d'accord.","Ich bin nicht einverstanden."],["Ti eis buc a casa.","Du bist nicht zu Hause."],["Ei neiva buc oz.","Heute schneit es nicht."],["Nus mein buc a casa.","Wir gehen nicht nach Hause."],["Jeu hai buc cantau.","Ich habe nicht gesungen."],["Buca mira!","Schau nicht!"]].forEach(s=>it.push(mkBuild(s,[["Jeu sun ti el nus buca","x"]])))}
+  if(kind==="adj"){Object.keys(ADJ).forEach(k=>{const f=ADJ[k];const ctx=shuf([["in ___ tgaun",f[0],"ein … Hund"],["ina ___ casa",f[1],"ein … Haus"],["Il tgaun ei ___.",f[2],"Der Hund ist … (männlich, nach «ei» → -s!)"],["La casa ei ___.",f[1],"Das Haus ist …"],["Ils tgauns ein ___.",f[2],"Die Hunde sind …"],["Las casas ein ___.",f[3],"Die Häuser sind …"]]).slice(0,2);ctx.forEach(([q,a,h])=>{const opts=shuf([...new Set(f)]);it.push({type:"mc",q,hint:`${ADJDE[k]}: ${h}`,opts:opts.map(t=>({t})),ans:opts.indexOf(a),sol:q.replace("___",a)})})})}
+  if(kind==="perf"){PART.forEach(([inf,p,de])=>{const wrong=pick(PART.filter(x=>x[1]!==p).map(x=>x[1]),2);const fake=inf.endsWith("ar")?inf.replace(/ar$/,"iu"):inf.replace(/(er|ir)$/,"au");const opts=shuf([p,fake,...wrong]);it.push({type:"mc",q:`Jeu hai ___ (${inf})`,hint:`Ich habe ${de}.`,opts:opts.map(t=>({t})),ans:opts.indexOf(p),sol:`Jeu hai ${p}.`})});it.push({type:"mc",q:"Ella ei ___ (ir)",hint:"Sie ist gegangen.",opts:[{t:"ida"},{t:"jus"},{t:"iu"},{t:"idas"}],ans:0,sol:"Ella ei ida."});it.push({type:"mc",q:"El ei ___ (ir)",hint:"Er ist gegangen.",opts:[{t:"ida"},{t:"jus"},{t:"iu"},{t:"ius"}],ans:1,sol:"El ei jus."})}
+  return shuf(it);
+}
+function renderGram(){
+  $("gramlist").innerHTML=GRAM.map((g,i)=>`<details class="g" ${i===0?"open":""}><summary>${g.t}</summary><div class="gb">${g.h}${g.drill?`<button class="btn" data-drill="${g.drill}" style="margin-top:8px">Üben</button>`:""}</div></details>`).join("");
+}
+$("gramlist").addEventListener("click",e=>{const b=e.target.closest("[data-drill]");if(b)run({items:drillItems(b.dataset.drill)})});
+
+/* ================= Aussprache, Hören & Lesen ================= */
+const LINKS=[
+ ["https://www.srf.ch/radio-srf-3/allegra-rumantschs-sprachkurs-curs-da-lingua","SRF «Allegra» – Sprachkurs mit Audio","Die wichtigsten Wörter und Sätze in allen fünf Idiomen, zum Anhören und Herunterladen."],
+ ["https://en.wikipedia.org/wiki/Sursilvan","Wikipedia «Sursilvan»","Hörbeispiel zu jedem Laut der Regeltabelle und die ganze Fabel vom Fuchs und Raben zum Anhören."],
+ ["https://datacollective.mozillafoundation.org/datasets/cmn2cq76201iimm07avtwokjf","Mozilla Common Voice – Sursilvan","Frei herunterladbare Sammlung (CC0) vorgelesener Sursilvan-Sätze von vielen verschiedenen Sprecherinnen und Sprechern."],
+ ["https://www.rtr.ch","RTR – Radio e Televisiun Rumantscha","Nachrichten, Radio und Podcasts – am besten täglich ein paar Minuten zuhören."],
+ ["https://apps.apple.com/us/app/id1183720738","App «Romontsch Sursilvan lernen» (kostenpflichtig)","Über 10 000 von einem Muttersprachler vertonte Wörter."],
+ ["https://commonvoice.mozilla.org/rm-sursilv","Mozilla Common Voice – Sursilvan","Tausende echte Sursilvan-Sätze (frei, CC0). Daraus stammen die «Frasas vivas» der App – du kannst dort auch selbst Sätze einsprechen."],
+ ["https://www.pledarigrond.ch/sursilvan","Pledari Grond (Lia Rumantscha)","Offizielles Wörterbuch mit Tonaufnahmen – daraus stammen die Wörter und Aufnahmen dieser App."],
+ ["https://www.vocabularisursilvan.ch","Vocabulari sursilvan","Das grosse Online-Wörterbuch für Sursilvan."]
+];
+function renderSound(){
+  $("soundbox").innerHTML=`<div class="card" style="margin-bottom:14px"><div class="gtitle">Echte Stimmen hören</div><p class="hint">Sursilvan klingt anders, als es aussieht – deshalb unbedingt jeden Tag Muttersprachler hören. Die Lesehilfe hier ersetzt das nicht.</p>
+  <div class="links">${LINKS.map(([u,t,d])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}<br><span class="pr">${esc(d)}</span></a>`).join("")}</div></div>
+  <div class="card" style="margin-bottom:14px"><div class="gtitle">Hörquiz mit echten Aufnahmen</div><p class="hint">Du hörst ein Wort, gesprochen von Muttersprachlern, und wählst, welches es war. ${AUD?Object.keys(AUD.keys).length:"Viele"} Wörter der App haben eine echte Aufnahme – überall mit dem Lautsprecher-Knopf.</p><button class="btn" id="lsgo" ${AUD?"":"disabled"}>${AUD?"Hörquiz starten":"Aufnahmen werden geladen …"}</button><p class="pr" style="margin-top:10px">Aufnahmen: Pledari Grond, © Pro Svizra Rumantscha &amp; Lia Rumantscha</p></div>
+  <div class="card" style="margin-bottom:14px"><div class="gtitle">Echte Texte lesen</div><p class="hint">Kurze Originaltexte aus der Surselva – mit Lesehilfe, Übersetzung und einer Verständnisfrage.</p><button class="btn sun" id="rdgo">Lesen starten</button></div>
+  <div class="card" style="margin-bottom:14px"><div class="gtitle">Lautdetektiv</div><p class="hint">Du siehst ein Wort und wählst die richtige Aussprache. Trainiert genau die Laute, die Deutschsprachige am häufigsten falsch lesen.</p><button class="btn" id="sdgo">Quiz starten</button></div>
+  <div class="card" style="margin-bottom:14px"><div class="gtitle">Nachsprechen & selbst anhören</div><p class="hint">Nimm dich 3 Sekunden lang auf und hör dir sofort zu. Funktioniert in den meisten Browsern; beim ersten Mal fragt das Gerät nach der Erlaubnis.</p>${micBtn()||'<p class="pr">Auf diesem Gerät nicht verfügbar.</p>'}</div>
+  <div class="card"><div class="gtitle">Die Regeln</div>
+  <table class="stack"><thead><tr><th>Schreibung</th><th>Aussprache</th><th>Beispiel</th></tr></thead><tbody>${RULES.map(r=>`<tr><td class="rm">${esc(r[0])}</td><td>${esc(r[1])}</td><td><b>${esc(r[2])}</b> <span class="pr">[ ${esc(r[2].split(" · ").map(pron).join(" · "))} ]</span> – ${esc(r[3])}</td></tr>`).join("")}</tbody></table>
+  <p class="hint">Betonung: meist auf der letzten Silbe, wenn das Wort auf einen Konsonanten endet (romontsch, canzun), sonst meist auf der vorletzten (casa, muntogna). Wörter auf -er sind oft vorne betont (zucher, quater).</p></div>`;
+  $("lsgo").onclick=()=>{const pool=ALLW.filter(w=>audId(w.rm));run({items:pick(pool,12).map(w=>mkListen(w,pool))})};
+  $("sdgo").onclick=()=>{const items=shuf(ALLW.filter(w=>w.rm.split(" ").length<=2)).map(mkSound).filter(Boolean).slice(0,12);run({items})};
+  $("rdgo").onclick=()=>{const items=READ.flatMap(r=>{const opts=r.q[1].map(t=>({t}));const o=shuf(opts.map((x,i)=>({...x,i})));return[{type:"read",title:r.t,src:r.src,lines:r.l},{type:"mc",q:r.q[0],hint:"Verständnisfrage",opts:o,ans:o.findIndex(x=>x.i===r.q[2]),sol:r.q[1][r.q[2]]}]});run({items})};
+}
+
+/* ================= Spiele ================= */
+function gamePool(){const done=LESSONS.filter(l=>S.units[l.id]).flatMap(l=>l.w.map(([rm,de])=>({rm,de})));return(done.length>=8?done:ALLW).filter(w=>w.rm.length<=22)}
+function renderGames(){
+  const best=S.games||{};
+  $("gamelist").innerHTML=[["mem","Memory","Finde die 6 Paare aus Sursilvan und Deutsch – so schnell du kannst.",best.mem?`Bestzeit: ${best.mem}s`:""],["blitz","Blitzquiz","60 Sekunden, so viele richtige Antworten wie möglich.",best.blitz?`Rekord: ${best.blitz}`:""],["salat","Buchstabensalat","Bring die Buchstaben in die richtige Reihenfolge.",""],["mix","Gemischte Runde","Wörter aus allen Lektionen, alle Übungstypen.",""]].map(([k,t,d,b])=>`<div class="card gcard"><div class="gtitle">${t}</div><p>${d}</p>${b?`<p class="pr">${b}</p>`:""}<button class="btn" data-game="${k}">Spielen</button></div>`).join("");
+}
+$("gamelist").addEventListener("click",e=>{const b=e.target.closest("[data-game]");if(!b)return;({mem:memory,blitz:blitz,salat:salat,mix:mix})[b.dataset.game]()});
+function openRaw(html){L={raw:1,items:[],i:0,state:{auto:1}};$("ov").classList.add("on");document.body.style.overflow="hidden";$("ovbar").style.width="0";$("combo").textContent="";$("ovbody").innerHTML=html;setFoot("","","Beenden")}
+function memory(){
+  const ws=pick(gamePool(),6),cards=shuf(ws.flatMap((w,i)=>[{t:w.rm,k:i},{t:w.de,k:i}]));let up=[],got=0,t0=Date.now(),lock=0;
+  openRaw(`<p class="hint">Finde die Paare</p><div class="mem" id="mem">${cards.map((c,i)=>`<button data-m="${i}" aria-label="Karte ${i+1}">${esc(c.t)}</button>`).join("")}</div><p class="timer" id="mt">0 s</p>`);
+  const tick=setInterval(()=>{if(!$("mt")||!L?.raw)return clearInterval(tick);$("mt").textContent=Math.round((Date.now()-t0)/1000)+" s"},500);
+  $("mem").onclick=e=>{const b=e.target.closest("[data-m]");if(!b||lock||b.classList.contains("up")||b.classList.contains("got"))return;b.classList.add("up");up.push(b);
+    if(up.length===2){const[a,c]=up;if(cards[a.dataset.m].k===cards[c.dataset.m].k){a.classList.add("got");c.classList.add("got");up=[];got++;$("ovbar").style.width=(got/6*100)+"%";
+      if(got===6){clearInterval(tick);const s=Math.round((Date.now()-t0)/1000);const rec=!S.games.mem||s<S.games.mem;if(rec)S.games.mem=s;addXP(15);setFoot("ok",`<b>Alle Paare in ${s} s!</b>${rec?"Neue Bestzeit. ":""}+15 XP`,"Fertig")}}
+      else{lock=1;setTimeout(()=>{a.classList.remove("up");c.classList.remove("up");up=[];lock=0},800)}}};
+}
+function blitz(){
+  const pool=gamePool();let score=0,end=Date.now()+60000,cur=null;
+  openRaw(`<p class="timer" id="bt">60</p><div id="bq"></div><p class="hint" style="text-align:center">Punkte: <b id="bs">0</b></p>`);
+  const next=()=>{const w=pick(pool,1)[0];cur=mkMC(w,pool,Math.random()<.5?0:1);$("bq").innerHTML=`<div class="q" style="text-align:center">${esc(cur.q)}</div><div class="opts">${cur.opts.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o.t)}</button>`).join("")}</div>`};
+  $("bq").onclick=e=>{const o=e.target.closest("[data-o]");if(!o||Date.now()>end)return;if(+o.dataset.o===cur.ans){score++;$("bs").textContent=score;next()}else{o.classList.add("wrong");end-=3000;toast("−3 Sekunden")}};
+  const tick=setInterval(()=>{if(!$("bt")||!L?.raw)return clearInterval(tick);const left=Math.max(0,Math.ceil((end-Date.now())/1000));$("bt").textContent=left;$("ovbar").style.width=((60-left)/60*100)+"%";
+    if(left<=0){clearInterval(tick);const rec=score>(S.games.blitz||0);if(rec)S.games.blitz=score;addXP(score*2);$("bq").innerHTML="";setFoot("ok",`<b>${score} richtig!</b>${rec?"Neuer Rekord. ":""}+${score*2} XP`,"Fertig")}},250);
+  next();
+}
+function salat(){
+  const ws=pick(gamePool().filter(w=>!w.rm.includes(" ")&&w.rm.length>=3&&!w.rm.includes("/")),8);
+  const items=ws.map(w=>{let t=shuf(w.rm.split(""));if(t.join("")===w.rm)t=t.reverse();return{type:"build",q:w.de,hint:"Bring die Buchstaben in Ordnung",sol:w.rm,tiles:t,letters:1}});
+  run({items});
+}
+function mix(){const pool=gamePool();const items=pick(pool,10).map((w,i)=>i%3===0?mkType(w):i%3===1?mkMC(w,pool,1):(mkSound(w)||mkMC(w,pool,0)));items.push(mkMatch(pick(pool,5)));run({items:shuf(items)})}
+
+/* ================= Fortschritt ================= */
+function renderStats(){
+  const done=LESSONS.filter(l=>S.units[l.id]).length,known=Object.values(S.srs).filter(v=>v.b>=3).length;
+  const last7=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()],S.days[ymd(d)]||0]});const mx=Math.max(50,...last7.map(x=>x[1]));
+  $("statbox").innerHTML=`<div class="kpis"><div class="kpi"><b>${done}/${LESSONS.length}</b><span>Lektionen</span></div><div class="kpi"><b>${known}/${ALLW.length}</b><span>Wörter sicher</span></div><div class="kpi"><b>${S.xp}</b><span>XP total</span></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="gtitle">Letzte 7 Tage</div><div class="boxes" style="height:110px;margin-top:26px">${last7.map(([d,v])=>`<div style="height:${v/mx*100}%;background:${v>=50?"var(--sun)":"var(--blue)"}"><span>${v}</span></div>`).join("")}</div><div class="blabels">${last7.map(([d])=>`<span>${d}</span>`).join("")}</div></div>
+  <div class="card" style="margin-bottom:14px"><div class="gtitle">Themen</div>${UNITS.map(u=>{const k=u.w.filter(([rm])=>(S.srs[rm]?.b||0)>=3).length;const ls=LESSONS.filter(l=>l.u===u),dn=ls.filter(l=>S.units[l.id]).length;return `<div class="prow"><span>${esc(u.rm)}</span><span>${dn}/${ls.length} Lektionen</span></div><div class="pbar"><i style="width:${k/u.w.length*100}%"></i></div>`}).join("")}<p class="hint" style="margin-top:10px">Balken = Anteil der Wörter, die in den Karteikarten mindestens Fach 3 erreicht haben.</p></div>
+  <div class="card"><div class="gtitle">So wirst du wirklich fliessend</div><p>1. Jeden Tag das Tagesziel (50 XP) – lieber 10 Minuten täglich als eine Stunde pro Woche.<br>2. Fällige Karteikarten immer zuerst.<br>3. Jeden Tag Muttersprachler hören (RTR, SRF «Allegra») und laut nachsprechen.<br>4. Sprechen, sprechen, sprechen: mit Leuten aus der Surselva, in einem Sprachkurs der Lia Rumantscha oder in den Ferien in der Surselva.</p><p class="hint">${$("sync").textContent==="Sync an"?"Dein Fortschritt wird in deinem Claude-Konto gespeichert und ist auf allen Geräten gleich.":"Dein Fortschritt wird gerade nur auf diesem Gerät gespeichert."}</p><button class="btn ghost" id="reset" style="margin-top:8px">Fortschritt zurücksetzen</button></div>`;
+  $("reset").onclick=()=>dialog("Alles zurücksetzen?","XP, Sterne und Karteikarten werden gelöscht – auf allen Geräten.",[["Abbrechen",""],["Zurücksetzen","r"]],v=>{if(v==="r"){S=fresh();S.reset=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(REF&&synced){clearTimeout(pushT);push()}head();renderStats();toast("Zurückgesetzt")}});
+}
+
+function dialog(t,txt,btns,cb){$("dlgin").innerHTML=`<div class="gtitle">${esc(t)}</div><p class="hint">${esc(txt)}</p><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">${btns.map(([l,v],i)=>`<button class="btn ${i?"":"ghost"}" data-v="${v}">${esc(l)}</button>`).join("")}</div>`;$("dlg").classList.add("on");$("dlgin").onclick=e=>{const b=e.target.closest("[data-v]");if(b){$("dlg").classList.remove("on");cb(b.dataset.v)}}}
+
+/* ================= Start ================= */
+function start(d){S=load(d);window.claude?.hot?.snapshot?.(()=>({S}));head();show(location.hash.slice(1)||"home");initSync();loadAud();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+
+</body>
+</html>
