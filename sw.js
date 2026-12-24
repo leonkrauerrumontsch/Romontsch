@@ -1,5 +1,5 @@
 // Offline-Speicher für die App. Bei jeder neuen Version die Nummer erhöhen.
-const V = "romontsch-v2";
+const V = "romontsch-v3";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "audio.json",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"];
 self.addEventListener("install", e => {
