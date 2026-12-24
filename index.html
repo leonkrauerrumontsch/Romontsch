@@ -27,6 +27,8 @@ a{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .say{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--blue);cursor:pointer;vertical-align:middle;padding:0}.say.big{width:64px;height:64px;margin:10px auto;display:grid;background:var(--blue);color:#fff;border-color:var(--blue)}.say.big svg{width:30px;height:30px}.say:active{transform:scale(.94)}
 button.chip{font:inherit;cursor:pointer;border:0}
+.ov{padding-top:env(safe-area-inset-top)}
+.dlg{padding-top:calc(16px + env(safe-area-inset-top))}
 header{padding-top:env(safe-area-inset-top)}
 .acct input{width:100%;font:16px Nunito,system-ui,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0}
 .acct .err{color:var(--bad);font-weight:700;min-height:1.2em}
